@@ -5,11 +5,10 @@
  *
  * Tabbed admin dashboard for managing PYQ content:
  *   - Upload:     bulk PDF upload with per-file metadata
- *   - Queue:      unverified papers awaiting approval (Round 3)
- *   - All papers: verified papers, edit/delete (Round 3)
+ *   - Queue:      unverified papers awaiting approval
+ *   - All papers: verified papers with filter/search + un-verify/delete
  *
- * Access is gated by app/admin/layout.tsx — this component can trust
- * that it's rendering to an admin.
+ * Access is gated by app/admin/layout.tsx.
  */
 
 import { useState } from "react";
@@ -21,6 +20,8 @@ import {
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import BulkUpload from "@/components/admin/BulkUpload";
+import QueueList from "@/components/admin/QueueList";
+import AllPapers from "@/components/admin/AllPapers";
 
 type TabId = "upload" | "queue" | "all";
 
@@ -38,7 +39,6 @@ export default function AdminPyqPage() {
       <SiteHeader />
 
       <div className="mx-auto max-w-4xl px-5 pb-16 pt-6 md:px-8">
-        {/* Eyebrow */}
         <div className="flex items-center gap-2">
           <span className="h-1 w-1 rounded-full bg-accent" />
           <span className="font-display text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
@@ -46,7 +46,6 @@ export default function AdminPyqPage() {
           </span>
         </div>
 
-        {/* Title + admin badge */}
         <div className="mt-3 flex items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-text-primary md:text-4xl">
@@ -88,37 +87,15 @@ export default function AdminPyqPage() {
           })}
         </div>
 
-        {/* Tab body */}
+        {/* Tab body — remounts on tab switch so each tab always shows fresh data */}
         <div className="mt-6">
           {tab === "upload" && (
             <BulkUpload onDoneNavigateToQueue={() => setTab("queue")} />
           )}
-          {tab === "queue" && <QueuePlaceholder />}
-          {tab === "all" && <AllPapersPlaceholder />}
+          {tab === "queue" && <QueueList key="queue" />}
+          {tab === "all" && <AllPapers key="all" />}
         </div>
       </div>
     </main>
-  );
-}
-
-function QueuePlaceholder() {
-  return (
-    <div className="rounded-lg border border-dashed border-border-subtle bg-bg-elevated/30 p-8 text-center">
-      <ClipboardList className="mx-auto h-8 w-8 text-text-muted" />
-      <p className="mt-3 font-display text-sm font-medium text-text-secondary">
-        Verification queue coming in Round 3.
-      </p>
-    </div>
-  );
-}
-
-function AllPapersPlaceholder() {
-  return (
-    <div className="rounded-lg border border-dashed border-border-subtle bg-bg-elevated/30 p-8 text-center">
-      <FileText className="mx-auto h-8 w-8 text-text-muted" />
-      <p className="mt-3 font-display text-sm font-medium text-text-secondary">
-        All-papers list coming in Round 3.
-      </p>
-    </div>
   );
 }
