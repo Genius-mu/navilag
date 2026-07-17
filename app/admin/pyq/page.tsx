@@ -4,8 +4,8 @@
  * NaviLag — Admin: Past papers page
  *
  * Tabbed admin dashboard for managing PYQ content:
- *   - Upload:   bulk PDF upload with per-file metadata (Round 2)
- *   - Queue:    unverified papers awaiting approval (Round 3)
+ *   - Upload:     bulk PDF upload with per-file metadata
+ *   - Queue:      unverified papers awaiting approval (Round 3)
  *   - All papers: verified papers, edit/delete (Round 3)
  *
  * Access is gated by app/admin/layout.tsx — this component can trust
@@ -20,6 +20,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
+import BulkUpload from "@/components/admin/BulkUpload";
 
 type TabId = "upload" | "queue" | "all";
 
@@ -89,27 +90,14 @@ export default function AdminPyqPage() {
 
         {/* Tab body */}
         <div className="mt-6">
-          {tab === "upload" && <UploadPlaceholder />}
+          {tab === "upload" && (
+            <BulkUpload onDoneNavigateToQueue={() => setTab("queue")} />
+          )}
           {tab === "queue" && <QueuePlaceholder />}
           {tab === "all" && <AllPapersPlaceholder />}
         </div>
       </div>
     </main>
-  );
-}
-
-function UploadPlaceholder() {
-  return (
-    <div className="rounded-lg border border-dashed border-border-subtle bg-bg-elevated/30 p-8 text-center">
-      <UploadCloud className="mx-auto h-8 w-8 text-text-muted" />
-      <p className="mt-3 font-display text-sm font-medium text-text-secondary">
-        Bulk upload UI coming next.
-      </p>
-      <p className="mt-1 text-xs text-text-muted">
-        Round 2 will render the drop zone, per-file metadata form, and submit
-        here.
-      </p>
-    </div>
   );
 }
 
