@@ -3,42 +3,47 @@
 /**
  * NaviLag — PDF Preview Modal
  *
- * Reusable modal that shows a PDF inline via signed Supabase Storage URL.
- * Used by admin (queue + all papers) and later the public paper page.
+ * Reusable modal that shows a PDF inline via a signed Supabase Storage URL.
+ * Used by admin (queue + all papers) and public paper previews.
  *
- * How it works:
- *   1. Parent opens the modal with a { filePath, title } prop
- *   2. On mount we ask Supabase for a short-lived signed URL (5 min)
- *   3. The URL feeds an <iframe> — browsers render PDFs natively
- *
- * Closes on: X button, Escape key, or backdrop click.
- * Locks body scroll while open.
- *
- * Note on iOS Safari: some versions download PDFs instead of previewing
- * inline. We accept that for now — for admin verification you can just
- * use a laptop. Public viewer can add a react-pdf fallback later.
+ * Features:
+ *   - Signed URL lifetime: 5 minutes (renews each time modal opens)
+ *   - Body scroll lock while open
+ *   - Escape / backdrop click closes
+ *   - Optional view tracking (paperId prop): fires an RPC to bump
+ *     view_count and inserts a paper_views row for the signed-in user.
+ *     Fire-and-forget — errors don't block the preview.
+ *   - Download button in footer: currently a "Pro coming soon" nudge.
+ *     Wired to real download when Paystack lands.
  */
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Loader2, AlertTriangle, Download } from "lucide-react";
+import { X, Loader2, AlertTriangle, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-const SIGNED_URL_TTL_SECONDS = 300; // 5 minutes
+const SIGNED_URL_TTL_SECONDS = 300;
 
 export default function PdfPreviewModal({
   open,
   onClose,
   filePath,
   title,
-  /** Show a download button in the footer (admin only for now) */
-  allowDownload = false,
+  paperId,
+  /**
+   * Admin path: bypass the "download is Pro" nudge and let admins download
+   * directly. Ignored for public users.
+   */
+  adminDownload = false,
 }: {
   open: boolean;
   onClose: () => void;
   filePath: string;
   title: string;
-  allowDownload?: boolean;
+  /** If provided, fires view tracking when the modal opens. */
+  paperId?: string;
+  /** True on admin surfaces — lets you download instead of showing the Pro nudge. */
+  adminDownload?: boolean;
 }) {
   const supabase = createClient();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
@@ -48,7 +53,7 @@ export default function PdfPreviewModal({
   // Track mount so createPortal doesn't error during SSR
   useEffect(() => setMounted(true), []);
 
-  // Body scroll lock while open
+  // Body scroll lock
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -58,7 +63,7 @@ export default function PdfPreviewModal({
     };
   }, [open]);
 
-  // Escape closes
+  // Escape key closes
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -68,7 +73,7 @@ export default function PdfPreviewModal({
     return () => document.removeEventListener("keydown", handler);
   }, [open, onClose]);
 
-  // Generate signed URL when opened
+  // Generate signed URL + log view when opened
   useEffect(() => {
     if (!open || !filePath) return;
     let cancelled = false;
@@ -76,6 +81,7 @@ export default function PdfPreviewModal({
     (async () => {
       setSignedUrl(null);
       setError(null);
+
       const { data, error: signErr } = await supabase.storage
         .from("past-questions")
         .createSignedUrl(filePath, SIGNED_URL_TTL_SECONDS);
@@ -86,12 +92,17 @@ export default function PdfPreviewModal({
         return;
       }
       setSignedUrl(data.signedUrl);
+
+      // Log the view — best-effort, fire-and-forget
+      if (paperId) {
+        logView(supabase, paperId);
+      }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [open, filePath, supabase]);
+  }, [open, filePath, paperId, supabase]);
 
   if (!open || !mounted) return null;
 
@@ -150,16 +161,25 @@ export default function PdfPreviewModal({
         </div>
 
         {/* Footer */}
-        {allowDownload && signedUrl && (
+        {signedUrl && (
           <div className="flex items-center justify-end gap-2 border-t border-border-default bg-bg-elevated/60 px-4 py-3">
-            <a
-              href={signedUrl}
-              download
-              className="inline-flex items-center gap-1.5 rounded-md border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-hover hover:text-text-primary"
-            >
-              <Download className="h-3 w-3" />
-              Download
-            </a>
+            {adminDownload ? (
+              <a
+                href={signedUrl}
+                download
+                className="inline-flex items-center gap-1.5 rounded-md border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-hover hover:text-text-primary"
+              >
+                Download (admin)
+              </a>
+            ) : (
+              <span
+                className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-muted"
+                title="Downloads are coming with NaviLag Pro"
+              >
+                <Lock className="h-3 w-3" />
+                Download · Pro coming soon
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -167,4 +187,39 @@ export default function PdfPreviewModal({
   );
 
   return createPortal(modalNode, document.body);
+}
+
+// ---------------------------------------------------------------------------
+// View tracking
+// ---------------------------------------------------------------------------
+
+/**
+ * Fire-and-forget view logging. Two operations, both server-side:
+ *   1. RPC bumps view_count on past_questions (atomic, admin-bypassing)
+ *   2. Insert row into paper_views for the audit trail
+ * If the user is signed out, both fail silently — RLS blocks them and
+ * we swallow the error since browsing without sign-in is expected.
+ */
+async function logView(
+  supabase: ReturnType<typeof createClient>,
+  paperId: string,
+) {
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return; // Signed-out; view tracking is a no-op
+
+    // Bump the counter (RPC handles the atomic increment)
+    await supabase.rpc("increment_view_count", { paper_id: paperId });
+
+    // Add the audit row
+    await supabase.from("paper_views").insert({
+      paper_id: paperId,
+      user_id: user.id,
+    });
+  } catch (err) {
+    // Silent fail — view tracking should never break the preview UX
+    console.warn("View tracking failed:", err);
+  }
 }
