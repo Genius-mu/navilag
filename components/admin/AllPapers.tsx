@@ -276,7 +276,6 @@ export default function AllPapers() {
           onClose={() => setPreviewing(null)}
           filePath={previewing.file_path}
           title={formatTitle(previewing)}
-          adminDownload
         />
       )}
     </>

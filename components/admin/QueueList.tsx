@@ -243,7 +243,6 @@ export default function QueueList() {
           onClose={() => setPreviewing(null)}
           filePath={previewing.file_path}
           title={formatTitle(previewing)}
-          allowDownload
         />
       )}
     </>
