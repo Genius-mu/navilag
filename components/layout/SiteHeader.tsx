@@ -5,6 +5,10 @@
  *
  * Auth-aware navigation that appears at the top of public pages.
  * Desktop shows Past papers / Freshers / Map. Mobile hides secondary links.
+ *
+ * The user dropdown shows an "Admin · Past papers" link at the top for
+ * admin users only — determined client-side via useIsAdmin(). Non-admins
+ * never see it. Route access is still gated server-side by app/admin/layout.
  */
 
 import Link from "next/link";
@@ -18,9 +22,11 @@ import {
   Star,
   ChevronDown,
   FileText,
+  Shield,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthStatus, useUser } from "@/lib/store/useAuthStore";
+import { useIsAdmin } from "@/lib/hooks/useIsAdmin";
 
 export default function SiteHeader() {
   const status = useAuthStatus();
@@ -96,8 +102,9 @@ function SignedOutActions() {
 
 function UserMenu({ email }: { email: string }) {
   const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const { isAdmin } = useIsAdmin();
 
   useEffect(() => {
     if (!open) return;
@@ -161,6 +168,16 @@ function UserMenu({ email }: { email: string }) {
           </div>
 
           <div className="p-1">
+            {isAdmin && (
+              <>
+                <MenuItem
+                  href="/admin/pyq"
+                  icon={<Shield className="h-4 w-4" />}
+                  label="Admin · Past papers"
+                />
+                <div className="my-1 h-px bg-border-subtle" />
+              </>
+            )}
             <MenuItem
               href="/map"
               icon={<MapIcon className="h-4 w-4" />}
