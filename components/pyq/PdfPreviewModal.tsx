@@ -4,22 +4,20 @@
  * NaviLag — PDF Preview Modal
  *
  * Reusable modal that shows a PDF inline via a signed Supabase Storage URL.
- * Used by admin (queue + all papers) and public paper previews.
+ * Used by admin and public paper previews.
  *
  * Features:
  *   - Signed URL lifetime: 5 minutes (renews each time modal opens)
  *   - Body scroll lock while open
  *   - Escape / backdrop click closes
- *   - Optional view tracking (paperId prop): fires an RPC to bump
- *     view_count and inserts a paper_views row for the signed-in user.
- *     Fire-and-forget — errors don't block the preview.
- *   - Download button in footer: currently a "Pro coming soon" nudge.
- *     Wired to real download when Paystack lands.
+ *   - View tracking (paperId prop): fires RPC to bump view_count and
+ *     inserts a paper_views row for the signed-in user. Fire-and-forget.
+ *   - Free download button in footer with download_count tracking.
  */
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Loader2, AlertTriangle, Lock } from "lucide-react";
+import { X, Loader2, AlertTriangle, Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const SIGNED_URL_TTL_SECONDS = 300;
@@ -30,30 +28,21 @@ export default function PdfPreviewModal({
   filePath,
   title,
   paperId,
-  /**
-   * Admin path: bypass the "download is Pro" nudge and let admins download
-   * directly. Ignored for public users.
-   */
-  adminDownload = false,
 }: {
   open: boolean;
   onClose: () => void;
   filePath: string;
   title: string;
-  /** If provided, fires view tracking when the modal opens. */
+  /** If provided, fires view + download tracking. */
   paperId?: string;
-  /** True on admin surfaces — lets you download instead of showing the Pro nudge. */
-  adminDownload?: boolean;
 }) {
   const supabase = createClient();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
-  // Track mount so createPortal doesn't error during SSR
   useEffect(() => setMounted(true), []);
 
-  // Body scroll lock
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
@@ -63,7 +52,6 @@ export default function PdfPreviewModal({
     };
   }, [open]);
 
-  // Escape key closes
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -93,7 +81,6 @@ export default function PdfPreviewModal({
       }
       setSignedUrl(data.signedUrl);
 
-      // Log the view — best-effort, fire-and-forget
       if (paperId) {
         logView(supabase, paperId);
       }
@@ -103,6 +90,13 @@ export default function PdfPreviewModal({
       cancelled = true;
     };
   }, [open, filePath, paperId, supabase]);
+
+  const handleDownloadClick = () => {
+    // Best-effort counter bump — doesn't block the download
+    if (paperId) {
+      logDownload(supabase, paperId);
+    }
+  };
 
   if (!open || !mounted) return null;
 
@@ -163,23 +157,15 @@ export default function PdfPreviewModal({
         {/* Footer */}
         {signedUrl && (
           <div className="flex items-center justify-end gap-2 border-t border-border-default bg-bg-elevated/60 px-4 py-3">
-            {adminDownload ? (
-              <a
-                href={signedUrl}
-                download
-                className="inline-flex items-center gap-1.5 rounded-md border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-bg-hover hover:text-text-primary"
-              >
-                Download (admin)
-              </a>
-            ) : (
-              <span
-                className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-muted"
-                title="Downloads are coming with NaviLag Pro"
-              >
-                <Lock className="h-3 w-3" />
-                Download · Pro coming soon
-              </span>
-            )}
+            <a
+              href={signedUrl}
+              download
+              onClick={handleDownloadClick}
+              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg transition-colors hover:bg-accent-hover"
+            >
+              <Download className="h-3 w-3" />
+              Download PDF
+            </a>
           </div>
         )}
       </div>
@@ -190,7 +176,7 @@ export default function PdfPreviewModal({
 }
 
 // ---------------------------------------------------------------------------
-// View tracking
+// Tracking
 // ---------------------------------------------------------------------------
 
 /**
@@ -210,16 +196,26 @@ async function logView(
     } = await supabase.auth.getUser();
     if (!user) return; // Signed-out; view tracking is a no-op
 
-    // Bump the counter (RPC handles the atomic increment)
     await supabase.rpc("increment_view_count", { paper_id: paperId });
-
-    // Add the audit row
     await supabase.from("paper_views").insert({
       paper_id: paperId,
       user_id: user.id,
     });
   } catch (err) {
-    // Silent fail — view tracking should never break the preview UX
     console.warn("View tracking failed:", err);
+  }
+}
+
+/**
+ * Fire-and-forget download logging. Just bumps download_count.
+ */
+async function logDownload(
+  supabase: ReturnType<typeof createClient>,
+  paperId: string,
+) {
+  try {
+    await supabase.rpc("increment_download_count", { paper_id: paperId });
+  } catch (err) {
+    console.warn("Download tracking failed:", err);
   }
 }

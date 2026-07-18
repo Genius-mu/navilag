@@ -132,7 +132,7 @@ export default async function PyqLandingPage() {
               {paperCount ?? 0} paper{paperCount === 1 ? "" : "s"} live
             </StatPill>
             <StatPill>{scienceCourseCount ?? 0} Science courses</StatPill>
-            <StatPill>Free preview · Pro download coming</StatPill>
+            <StatPill>100% free · no signup for browsing</StatPill>
           </div>
         </div>
       </section>
