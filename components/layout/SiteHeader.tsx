@@ -4,6 +4,7 @@
  * NaviLag — Site Header
  *
  * Auth-aware navigation that appears at the top of public pages.
+ * Desktop shows Past papers / Freshers / Map. Mobile hides secondary links.
  */
 
 import Link from "next/link";
@@ -16,6 +17,7 @@ import {
   LogOut,
   Star,
   ChevronDown,
+  FileText,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthStatus, useUser } from "@/lib/store/useAuthStore";
@@ -39,6 +41,12 @@ export default function SiteHeader() {
       </Link>
 
       <nav className="flex items-center gap-1 text-sm">
+        <Link
+          href="/pyq"
+          className="hidden rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary md:inline-block"
+        >
+          Past papers
+        </Link>
         <Link
           href="/freshers"
           className="hidden rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary md:inline-block"
@@ -157,6 +165,11 @@ function UserMenu({ email }: { email: string }) {
               href="/map"
               icon={<MapIcon className="h-4 w-4" />}
               label="Open map"
+            />
+            <MenuItem
+              href="/pyq"
+              icon={<FileText className="h-4 w-4" />}
+              label="Past papers"
             />
             <MenuItem
               href="/map?filter=favorites"
