@@ -23,6 +23,7 @@ import {
   ChevronDown,
   FileText,
   Shield,
+  CalendarDays,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthStatus, useUser } from "@/lib/store/useAuthStore";
@@ -52,6 +53,12 @@ export default function SiteHeader() {
           className="hidden rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary md:inline-block"
         >
           Past papers
+        </Link>
+        <Link
+          href="/timetable"
+          className="hidden rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary md:inline-block"
+        >
+          Timetable
         </Link>
         <Link
           href="/freshers"
@@ -192,6 +199,11 @@ function UserMenu({ email }: { email: string }) {
               href="/map?filter=favorites"
               icon={<Star className="h-4 w-4" />}
               label="Your favourites"
+            />
+            <MenuItem
+              href="/timetable"
+              icon={<CalendarDays className="h-4 w-4" />}
+              label="Your timetable"
             />
           </div>
 
