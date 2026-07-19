@@ -255,3 +255,14 @@ input:-webkit-autofill:active {
   caret-color: var(--text-primary) !important;
   transition: background-color 9999s ease-in-out 0s;
 }
+
+/* ---------------------------------------------------------------------
+ * Mobile bottom nav clearance. The nav is 3.5rem tall plus the iOS safe
+ * area; pages need that much breathing room so their last element isn't
+ * trapped underneath. Desktop has no bottom nav, so no padding needed.
+ * --------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  body > main {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}

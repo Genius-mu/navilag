@@ -95,7 +95,7 @@ export default function MapPage() {
   const compareLocationId = useMapStore((s) => s.compareLocationId);
   const { fetchRoute } = useRoute();
 
-// Deep-link: ?id=<slug> selects a location, ?category=<id> filters.
+  // Deep-link: ?id=<slug> selects a location, ?category=<id> filters.
   // Also hydrates recentlyViewed from localStorage now that we're on
   // the client (delayed to avoid SSR hydration mismatch).
   useEffect(() => {
@@ -140,7 +140,7 @@ export default function MapPage() {
   }, [compareMode, selectedLocation, compareLocation, fetchRoute]);
 
   return (
-    <main className="flex h-dvh w-full flex-col overflow-hidden bg-bg-base">
+    <main className="flex h-[calc(100dvh-3.5rem)] md:h-dvh w-full flex-col overflow-hidden bg-bg-base">
       {/* ============ Header (auth-aware) ============ */}
       <div className="relative z-30 border-b border-border-default bg-bg-base/90 backdrop-blur-md">
         <SiteHeader />

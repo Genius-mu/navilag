@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
+import BottomNav from "@/components/layout/BottomNav";
 
 // Display font — used for the wordmark, headings, large numbers
 const spaceGrotesk = Space_Grotesk({
@@ -60,7 +61,10 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${interTight.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-bg-base text-text-primary">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <BottomNav />
+        </AuthProvider>
       </body>
     </html>
   );
