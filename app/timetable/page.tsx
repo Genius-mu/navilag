@@ -1,4 +1,5 @@
 "use client";
+import CalendarSubscribe from "@/components/timetable/CalendarSubscribe";
 
 /**
  * NaviLag — Timetable
@@ -80,6 +81,7 @@ export default function TimetablePage() {
                   {entries.length > 0 && (
                     <div className="mt-2">
                       <WeekView entries={entries} onDelete={deleteEntry} />
+                      <CalendarSubscribe />
                     </div>
                   )}
                 </div>
