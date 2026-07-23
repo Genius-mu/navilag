@@ -36,6 +36,7 @@ import type { CategoryId, Location } from "@/lib/data/types";
 
 import SiteHeader from "@/components/layout/SiteHeader";
 import PersonalizedFreshers from "@/components/freshers/PersonalizedFreshers";
+import SiteFooter from "@/components/layout/SiteFooter";
 
 // ---------------------------------------------------------------------------
 // Metadata
@@ -87,7 +88,7 @@ export default function FreshersPage() {
       acc[cat].push(loc);
       return acc;
     },
-    {} as Record<CategoryId, Location[]>
+    {} as Record<CategoryId, Location[]>,
   );
 
   // Display order — match the categories that matter most in week one
@@ -135,8 +136,8 @@ export default function FreshersPage() {
           </p>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
             This page is the cheat sheet — the buildings you&apos;ll actually
-            need to find in your first month. Tap any of them to see them on
-            the map. We&apos;ll get you to class.
+            need to find in your first month. Tap any of them to see them on the
+            map. We&apos;ll get you to class.
           </p>
         </div>
       </section>
@@ -212,9 +213,7 @@ export default function FreshersPage() {
                   >
                     <CategoryIcon name={category.icon} className="h-4 w-4" />
                     <span>{category.label}</span>
-                    <span className="text-text-muted">
-                      · {items.length}
-                    </span>
+                    <span className="text-text-muted">· {items.length}</span>
                   </div>
 
                   <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -368,14 +367,7 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Footer ============ */}
-      <footer className="relative z-10 border-t border-border-subtle px-6 py-6 md:px-10">
-        <div className="mx-auto flex max-w-3xl items-center justify-between text-xs text-text-muted">
-          <Link href="/" className="transition-colors hover:text-text-primary">
-            NaviLag
-          </Link>
-          <span className="tabular">v0.1</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

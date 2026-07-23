@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { createClient } from "@/lib/supabase/server";
+import SiteFooter from "@/components/layout/SiteFooter";
 
 export const metadata: Metadata = {
   title: "Past papers · NaviLag",
@@ -235,15 +236,7 @@ export default async function PyqLandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-border-subtle px-6 py-6 md:px-10">
-        <div className="mx-auto flex max-w-3xl items-center justify-between text-xs text-text-muted">
-          <Link href="/" className="transition-colors hover:text-text-primary">
-            NaviLag
-          </Link>
-          <span className="tabular">Past papers · beta</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
