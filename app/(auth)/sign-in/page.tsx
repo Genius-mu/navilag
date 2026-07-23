@@ -1,4 +1,5 @@
 "use client";
+import GoogleButton from "@/components/auth/GoogleButton";
 
 /**
  * NaviLag — Sign in
@@ -89,6 +90,16 @@ function SignInForm() {
         href: "/sign-up",
       }}
     >
+      <GoogleButton next={nextPath} />
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border-subtle" />
+        <span className="text-[10px] uppercase tracking-[0.16em] text-text-muted">
+          or
+        </span>
+        <span className="h-px flex-1 bg-border-subtle" />
+      </div>
+      
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {/* Inline banners from sibling flows */}
         {justReset && (

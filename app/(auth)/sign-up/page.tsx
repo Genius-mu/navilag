@@ -24,6 +24,7 @@ import {
   PasswordStrength,
   isPasswordAcceptable,
 } from "@/components/auth/AuthFields";
+import GoogleButton from "@/components/auth/GoogleButton";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -40,9 +41,7 @@ export default function SignUpPage() {
     setError(null);
 
     if (!isPasswordAcceptable(password)) {
-      setError(
-        "Use at least 8 characters with a mix of letters and numbers.",
-      );
+      setError("Use at least 8 characters with a mix of letters and numbers.");
       return;
     }
 
@@ -78,6 +77,15 @@ export default function SignUpPage() {
         href: "/sign-in",
       }}
     >
+      <GoogleButton next="/map" label="Sign up with Google" />
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border-subtle" />
+        <span className="text-[10px] uppercase tracking-[0.16em] text-text-muted">
+          or
+        </span>
+        <span className="h-px flex-1 bg-border-subtle" />
+      </div>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Field
           id="email"
