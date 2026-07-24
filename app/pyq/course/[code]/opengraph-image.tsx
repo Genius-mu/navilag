@@ -1,14 +1,5 @@
-/**
- * NaviLag — Per-course OG image
- *
- * Dynamic: reads the course code from the route so a shared course link
- * previews with that specific code. Falls back gracefully if the code
- * looks odd.
- */
-
 import { ImageResponse } from "next/og";
 
-// export const runtime = "edge";
 export const alt = "NaviLag course past papers";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -52,11 +43,19 @@ export default function Image({ params }: { params: { code: string } }) {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-        <div style={{ color: "#a1a1aa", fontSize: "34px", fontWeight: 500 }}>
+        <div
+          style={{
+            display: "flex",
+            color: "#a1a1aa",
+            fontSize: "34px",
+            fontWeight: 500,
+          }}
+        >
           Past papers for
         </div>
         <div
           style={{
+            display: "flex",
             color: "#e4e4e7",
             fontSize: "130px",
             fontWeight: 700,

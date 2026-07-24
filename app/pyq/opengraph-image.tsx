@@ -1,13 +1,5 @@
-/**
- * NaviLag — Past papers OG image
- *
- * Shown when /pyq or its sub-pages are shared. Covers the whole /pyq
- * tree unless a deeper route overrides it.
- */
-
 import { ImageResponse } from "next/og";
 
-// export const runtime = "edge";
 export const alt = "NaviLag Past Papers — free UNILAG past questions";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -51,6 +43,7 @@ export default function Image() {
       <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
         <div
           style={{
+            display: "flex",
             color: "#e4e4e7",
             fontSize: "76px",
             fontWeight: 600,
@@ -58,11 +51,9 @@ export default function Image() {
             letterSpacing: "-0.03em",
           }}
         >
-          Free past papers.
-          <br />
-          Every 100L course.
+          Free past papers. Every 100L course.
         </div>
-        <div style={{ color: "#a1a1aa", fontSize: "30px" }}>
+        <div style={{ display: "flex", color: "#a1a1aa", fontSize: "30px" }}>
           Preview and download. No stress.
         </div>
       </div>

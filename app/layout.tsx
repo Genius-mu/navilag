@@ -23,6 +23,7 @@ const interTight = Inter_Tight({
 
 export const metadata: Metadata = {
   title: "NaviLag — Find your way around UNILAG",
+  metadataBase: new URL("https://navilag.vercel.app"),
   description:
     "Interactive campus navigation for the University of Lagos. Search any building, get walking directions, and never get lost again.",
   applicationName: "NaviLag",
