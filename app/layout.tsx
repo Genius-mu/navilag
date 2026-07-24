@@ -3,6 +3,7 @@ import { Space_Grotesk, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
 import BottomNav from "@/components/layout/BottomNav";
+import { Analytics } from "@vercel/analytics/react";
 
 // Display font — used for the wordmark, headings, large numbers
 const spaceGrotesk = Space_Grotesk({
@@ -65,6 +66,7 @@ export default function RootLayout({
           {children}
           <BottomNav />
         </AuthProvider>
+        <Analytics />
       </body>
     </html>
   );

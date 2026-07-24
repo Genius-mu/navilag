@@ -39,6 +39,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SearchBar from "@/components/search/SearchBar";
 import BottomSheet from "@/components/layout/BottomSheet";
 import LocationDetailsPanel from "@/components/map/LocationDetailsPanel";
+import TrackingHUD from "@/components/map/TrackingHUD";
 
 // Icon resolver for category chips
 import {
@@ -93,7 +94,13 @@ export default function MapPage() {
   const setActiveCategory = useMapStore((s) => s.setActiveCategory);
   const compareMode = useMapStore((s) => s.compareMode);
   const compareLocationId = useMapStore((s) => s.compareLocationId);
-  const { fetchRoute } = useRoute();
+
+  // Needed at page level so TrackingHUD knows when to start watching.
+  // RouteHUD reads these separately for its own render.
+  const route = useMapStore((s) => s.route);
+  const routeDestinationId = useMapStore((s) => s.routeDestinationId);
+
+  const { fetchRoute, isLoading: isRouteLoading } = useRoute();
 
   // Deep-link: ?id=<slug> selects a location, ?category=<id> filters.
   // Also hydrates recentlyViewed from localStorage now that we're on
@@ -127,6 +134,21 @@ export default function MapPage() {
     [compareLocationId],
   );
 
+  /**
+   * Recalculate the route from wherever the user actually is now.
+   * Only meaningful for a normal A→B route; comparison routes are
+   * location-to-location and don't involve the user's position, so
+   * the HUD's reroute button is withheld in that mode.
+   */
+  const handleReroute = () => {
+    const pos = useMapStore.getState().userPosition;
+    const destination = routeDestinationId
+      ? getLocationById(routeDestinationId)
+      : null;
+    if (!pos || !destination) return;
+    fetchRoute(pos, destination.coords, destination.id);
+  };
+
   // When both compare-targets are set, fetch a route between them.
   // This doesn't need GPS — it's location-to-location.
   useEffect(() => {
@@ -138,6 +160,8 @@ export default function MapPage() {
       );
     }
   }, [compareMode, selectedLocation, compareLocation, fetchRoute]);
+
+  const isComparing = compareMode === "active";
 
   return (
     <main className="flex h-[calc(100dvh-3.5rem)] md:h-dvh w-full flex-col overflow-hidden bg-bg-base">
@@ -184,6 +208,18 @@ export default function MapPage() {
               />
             </div>
           </div>
+
+          {/* GPS tracking — signal quality + drift.
+              Sits below RouteHUD on desktop, above it on mobile. */}
+          {route && (
+            <div className="pointer-events-none absolute inset-x-0 top-[104px] z-30 flex justify-center px-4 md:top-[200px]">
+              <TrackingHUD
+                enabled={true}
+                onReroute={isComparing ? undefined : handleReroute}
+                isRerouting={isRouteLoading}
+              />
+            </div>
+          )}
 
           {/* Compare-mode banner — visible only while picking */}
           {compareMode === "picking" && <CompareBanner />}
