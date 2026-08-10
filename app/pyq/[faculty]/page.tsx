@@ -1,15 +1,13 @@
 /**
  * NaviLag — Past papers · Faculty course grid
  *
- * Server component. Takes a faculty slug from the URL, resolves it to the
- * DB faculty name, and shows all courses in that faculty as cards.
+ * Server component. Resolves the faculty slug against the `faculties`
+ * table, then loads its courses through the course_faculties join — so
+ * a course offered by several faculties shows under each of them.
  *
- * Empty courses are shown alongside populated ones — an honest state that
- * invites future contributions. GST courses appear first (they matter to
- * every student).
- *
- * Public browsing: no auth required here. Sign-in gating only kicks in
- * when a user tries to preview a specific paper.
+ * Any faculty that exists in the DB works here; there's no hardcoded
+ * list anymore. A faculty with no courses yet shows an empty state
+ * rather than 404, since the faculty itself is real.
  */
 
 import type { Metadata } from "next";
@@ -19,25 +17,7 @@ import { ArrowRight, FileText, ChevronLeft, Sparkles } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import { createClient } from "@/lib/supabase/server";
 
-// Faculties we currently serve. Slugs are what appear in the URL;
-// dbName is what's stored in `courses.faculty` (matches the map data).
-const KNOWN_FACULTIES: Record<
-  string,
-  { dbName: string; displayName: string; longName: string }
-> = {
-  science: {
-    dbName: "Science",
-    displayName: "Science",
-    longName: "Faculty of Science",
-  },
-  // Add more here as faculties come online.
-};
-
 type Params = { faculty: string };
-
-// -------------------------------------------------------------------------
-// Metadata
-// -------------------------------------------------------------------------
 
 export async function generateMetadata({
   params,
@@ -45,18 +25,19 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { faculty } = await params;
-  const info = KNOWN_FACULTIES[faculty];
-  if (!info) return { title: "Not found · NaviLag" };
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("faculties")
+    .select("long_name")
+    .eq("slug", faculty)
+    .maybeSingle();
 
+  if (!data) return { title: "Not found · NaviLag" };
   return {
-    title: `${info.longName} past papers · NaviLag`,
-    description: `Every 100L course in the ${info.longName}, past papers curated for UNILAG students.`,
+    title: `${data.long_name} past papers · NaviLag`,
+    description: `Past papers for every 100L course in the ${data.long_name}, curated for UNILAG students.`,
   };
 }
-
-// -------------------------------------------------------------------------
-// Page
-// -------------------------------------------------------------------------
 
 export default async function FacultyPage({
   params,
@@ -64,31 +45,53 @@ export default async function FacultyPage({
   params: Promise<Params>;
 }) {
   const { faculty } = await params;
-  const info = KNOWN_FACULTIES[faculty];
-  if (!info) notFound();
-
   const supabase = await createClient();
 
-  // Load courses in this faculty
-  const { data: courses } = await supabase
-    .from("courses")
-    .select("code, title, is_general_studies")
-    .eq("faculty", info.dbName)
-    .order("is_general_studies", { ascending: false })
-    .order("code", { ascending: true });
+  // Resolve the faculty
+  const { data: facultyRow } = await supabase
+    .from("faculties")
+    .select("slug, name, long_name")
+    .eq("slug", faculty)
+    .maybeSingle();
 
-  const codes = courses?.map((c) => c.code) ?? [];
+  if (!facultyRow) notFound();
 
-  // Load paper counts per course, in one query
-  //   past_questions filtered to verified + this faculty's courses,
-  //   then aggregated client-side (small dataset).
+  // Courses offered by this faculty, via the join table
+  const { data: pairings } = await supabase
+    .from("course_faculties")
+    .select("course_code, courses ( code, title, is_general_studies )")
+    .eq("faculty_slug", faculty);
+
+  // Flatten + de-dupe into a course list
+  const courseMap = new Map<
+    string,
+    { code: string; title: string; is_general_studies: boolean }
+  >();
+  for (const p of pairings ?? []) {
+    const c = p.courses as unknown as {
+      code: string;
+      title: string;
+      is_general_studies: boolean;
+    } | null;
+    if (c) courseMap.set(c.code, c);
+  }
+  const courses = Array.from(courseMap.values()).sort((a, b) => {
+    // GST first, then alphabetical
+    if (a.is_general_studies !== b.is_general_studies) {
+      return a.is_general_studies ? -1 : 1;
+    }
+    return a.code.localeCompare(b.code);
+  });
+
+  const codes = courses.map((c) => c.code);
+
+  // Verified paper counts for those courses
   const { data: papers } = await supabase
     .from("past_questions")
     .select("course_code")
     .in("course_code", codes.length > 0 ? codes : ["__none__"])
     .eq("verified", true);
 
-  // Group into a map: course_code -> count
   const countsByCode = new Map<string, number>();
   for (const p of papers ?? []) {
     countsByCode.set(p.course_code, (countsByCode.get(p.course_code) ?? 0) + 1);
@@ -100,7 +103,6 @@ export default async function FacultyPage({
       <SiteHeader />
 
       <div className="mx-auto max-w-4xl px-6 pb-16 pt-6 md:px-10">
-        {/* Back link */}
         <Link
           href="/pyq"
           className="inline-flex items-center gap-1 text-xs text-text-muted transition-colors hover:text-text-secondary"
@@ -109,7 +111,6 @@ export default async function FacultyPage({
           All faculties
         </Link>
 
-        {/* Header */}
         <div className="mt-4 flex items-center gap-2">
           <span className="h-1 w-1 rounded-full bg-accent" />
           <span className="font-display text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
@@ -118,33 +119,44 @@ export default async function FacultyPage({
         </div>
 
         <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-text-primary md:text-4xl">
-          {info.longName}
+          {facultyRow.long_name}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-secondary md:text-base">
-          {courses?.length ?? 0} courses · 100L, both semesters. Tap a course to
-          see its papers.
+          {courses.length === 0
+            ? "No courses added for this faculty yet. Check back soon."
+            : `${courses.length} course${courses.length === 1 ? "" : "s"} · tap one to see its papers.`}
         </p>
 
-        {/* Course grid */}
-        <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {courses?.map((course) => (
-            <CourseCard
-              key={course.code}
-              code={course.code}
-              title={course.title}
-              isGeneralStudies={course.is_general_studies}
-              paperCount={countsByCode.get(course.code) ?? 0}
-            />
-          ))}
-        </div>
+        {courses.length === 0 ? (
+          <div className="mt-10 rounded-lg border border-dashed border-border-subtle bg-bg-elevated/30 p-8 text-center">
+            <FileText className="mx-auto h-8 w-8 text-text-muted" />
+            <p className="mt-3 font-display text-sm font-medium text-text-secondary">
+              This faculty is coming soon.
+            </p>
+            <p className="mt-1 text-xs text-text-muted">
+              Courses are being added. GST papers apply here in the meantime.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {courses.map((course) => (
+              <CourseCard
+                key={course.code}
+                code={course.code}
+                title={course.title}
+                isGeneralStudies={course.is_general_studies}
+                paperCount={countsByCode.get(course.code) ?? 0}
+              />
+            ))}
+          </div>
+        )}
 
-        {/* GST explainer */}
-        {courses?.some((c) => c.is_general_studies) && (
+        {courses.some((c) => c.is_general_studies) && (
           <div className="mt-10 flex items-start gap-2 rounded-md border border-border-subtle bg-bg-elevated/40 px-3 py-2 text-xs text-text-muted">
             <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-accent" />
             <span>
-              GST courses are taken by every 100L student. They appear at the
-              top for that reason.
+              GST courses are taken by every 100L student, so they appear across
+              all faculties.
             </span>
           </div>
         )}
@@ -152,10 +164,6 @@ export default async function FacultyPage({
     </main>
   );
 }
-
-// -------------------------------------------------------------------------
-// Subcomponents
-// -------------------------------------------------------------------------
 
 function CourseCard({
   code,

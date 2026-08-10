@@ -59,6 +59,21 @@ export default async function CoursePage({
     .maybeSingle();
 
   if (!course) notFound();
+  // Which faculty to link back to. A course can belong to several; pick
+  // the first by sort order for the back link. Falls back to /pyq.
+  const { data: firstPairing } = await supabase
+    .from("course_faculties")
+    .select("faculty_slug, faculties ( slug, name, sort_order )")
+    .eq("course_code", upperCode)
+    .order("faculty_slug")
+    .limit(1)
+    .maybeSingle();
+
+  const backFaculty =
+    (firstPairing?.faculties as unknown as {
+      slug: string;
+      name: string;
+    } | null) ?? null;
 
   // Load verified papers for this course
   const { data: papers } = await supabase
@@ -87,11 +102,11 @@ export default async function CoursePage({
       <div className="mx-auto max-w-3xl px-6 pb-16 pt-6 md:px-10">
         {/* Back link */}
         <Link
-          href={`/pyq/${course.faculty.toLowerCase()}`}
+          href={backFaculty ? `/pyq/${backFaculty.slug}` : "/pyq"}
           className="inline-flex items-center gap-1 text-xs text-text-muted transition-colors hover:text-text-secondary"
         >
           <ChevronLeft className="h-3 w-3" />
-          Faculty of {course.faculty}
+          {backFaculty ? `Faculty of ${backFaculty.name}` : "All faculties"}
         </Link>
 
         {/* Header */}

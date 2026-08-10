@@ -7,6 +7,7 @@
  *   - Upload:     bulk PDF upload with per-file metadata
  *   - Queue:      unverified papers awaiting approval
  *   - All papers: verified papers with filter/search + un-verify/delete
+ *   - Courses:    add/edit courses and the faculties that offer them
  *
  * Access is gated by app/admin/layout.tsx.
  */
@@ -17,18 +18,21 @@ import {
   ClipboardList,
   FileText,
   ShieldCheck,
+  BookOpen,
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import BulkUpload from "@/components/admin/BulkUpload";
 import QueueList from "@/components/admin/QueueList";
 import AllPapers from "@/components/admin/AllPapers";
+import CourseManager from "@/components/admin/CourseManager";
 
-type TabId = "upload" | "queue" | "all";
+type TabId = "upload" | "queue" | "all" | "courses";
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
   { id: "upload", label: "Upload", icon: <UploadCloud className="h-4 w-4" /> },
   { id: "queue", label: "Queue", icon: <ClipboardList className="h-4 w-4" /> },
   { id: "all", label: "All papers", icon: <FileText className="h-4 w-4" /> },
+  { id: "courses", label: "Courses", icon: <BookOpen className="h-4 w-4" /> },
 ];
 
 export default function AdminPyqPage() {
@@ -63,7 +67,7 @@ export default function AdminPyqPage() {
         </div>
 
         {/* Tabs */}
-        <div className="mt-8 flex gap-1 border-b border-border-subtle">
+        <div className="mt-8 flex gap-1 overflow-x-auto border-b border-border-subtle [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((t) => {
             const active = tab === t.id;
             return (
@@ -72,7 +76,7 @@ export default function AdminPyqPage() {
                 type="button"
                 onClick={() => setTab(t.id)}
                 className={`
-                  -mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors
+                  -mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors
                   ${
                     active
                       ? "border-accent text-text-primary"
@@ -87,13 +91,14 @@ export default function AdminPyqPage() {
           })}
         </div>
 
-        {/* Tab body — remounts on tab switch so each tab always shows fresh data */}
+        {/* Tab body */}
         <div className="mt-6">
           {tab === "upload" && (
             <BulkUpload onDoneNavigateToQueue={() => setTab("queue")} />
           )}
           {tab === "queue" && <QueueList key="queue" />}
           {tab === "all" && <AllPapers key="all" />}
+          {tab === "courses" && <CourseManager key="courses" />}
         </div>
       </div>
     </main>
