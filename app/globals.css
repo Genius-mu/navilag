@@ -266,3 +266,27 @@ input:-webkit-autofill:active {
     padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* ---------------------------------------------------------------------
+ * Hero pin — radar sweep + ambient float. Paused for reduced-motion
+ * users via the component (which simply doesn't apply these classes).
+ * --------------------------------------------------------------------- */
+@keyframes navilag-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes navilag-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.navilag-float {
+  animation: navilag-float 3.5s ease-in-out infinite;
+}

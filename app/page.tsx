@@ -23,6 +23,12 @@ import {
 } from "lucide-react";
 
 import SiteHeader from "@/components/layout/SiteHeader";
+import Reveal from "@/components/motion/Reveal";
+import { Stagger, StaggerItem } from "@/components/motion/Stagger";
+import TiltCard from "@/components/motion/TiltCard";
+import Parallax from "@/components/motion/Parallax";
+import RouteDrawMap from "@/components/motion/RouteDrawMap";
+import CampusGallery from "@/components/home/CampusGallery";
 
 export default function HomePage() {
   return (
@@ -35,67 +41,83 @@ export default function HomePage() {
       <section className="relative z-10 px-5 pt-8 pb-16 md:px-10 md:pt-16 md:pb-24 lg:pt-20">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="flex flex-col items-start gap-6 lg:col-span-7">
-            <div className="flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs text-text-secondary backdrop-blur-sm">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-              </span>
-              <span className="font-medium text-text-primary">NaviLag</span>
-              <span className="text-border-strong">·</span>
-              <span className="tabular">UNILAG campus map</span>
-            </div>
+            <Reveal>
+              <div className="flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs text-text-secondary backdrop-blur-sm">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+                </span>
+                <span className="font-medium text-text-primary">NaviLag</span>
+                <span className="text-border-strong">·</span>
+                <span className="tabular">UNILAG campus map</span>
+              </div>
+            </Reveal>
 
-            <h1 className="font-display text-[2.75rem] font-semibold leading-[1.0] tracking-[-0.03em] text-text-primary sm:text-6xl md:text-7xl lg:text-[5.25rem]">
-              Find any place
-              <br />
-              in{" "}
-              <span className="relative inline-block">
-                <span className="relative z-10">UNILAG.</span>
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-1 h-3 bg-accent md:bottom-2 md:h-4"
-                />
-              </span>
-            </h1>
+            <Reveal delay={0.08}>
+              <h1 className="font-display text-[2.75rem] font-semibold leading-[1.0] tracking-[-0.03em] text-text-primary sm:text-6xl md:text-7xl lg:text-[5.25rem]">
+                Find any place
+                <br />
+                in{" "}
+                <span className="relative inline-block">
+                  <span className="relative z-10">UNILAG.</span>
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 bottom-1 h-3 bg-accent md:bottom-2 md:h-4"
+                  />
+                </span>
+              </h1>
+            </Reveal>
 
-            <p className="max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
-              A fast, mobile-first campus map of the University of Lagos. Search
-              a lecture hall, hostel, or faculty — get walking directions in
-              under three taps. Free for every student.
-            </p>
+            <Reveal delay={0.16}>
+              <p className="max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
+                A fast, mobile-first campus map of the University of Lagos.
+                Search a lecture hall, hostel, or faculty — get walking
+                directions in under three taps. Free for every student.
+              </p>
+            </Reveal>
 
-            <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
-              <Link
-                href="/map"
-                className="group inline-flex items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 font-medium text-accent-fg transition-colors hover:bg-accent-hover"
-              >
-                Open the map
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                href="/freshers"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-border-default bg-bg-elevated/50 px-5 py-3 font-medium text-text-primary backdrop-blur-sm transition-colors hover:bg-bg-elevated"
-              >
-                <Compass className="h-4 w-4" />
-                I&apos;m a fresher
-              </Link>
-            </div>
+            <Reveal delay={0.22}>
+              <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
+                <Link
+                  href="/map"
+                  className="group inline-flex items-center justify-center gap-2 rounded-md bg-accent px-5 py-3 font-medium text-accent-fg transition-colors hover:bg-accent-hover"
+                >
+                  Open the map
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+                <Link
+                  href="/freshers"
+                  className="inline-flex items-center justify-center gap-2 rounded-md border border-border-default bg-bg-elevated/50 px-5 py-3 font-medium text-text-primary backdrop-blur-sm transition-colors hover:bg-bg-elevated"
+                >
+                  <Compass className="h-4 w-4" />
+                  I&apos;m a fresher
+                </Link>
+              </div>
+            </Reveal>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-muted">
-              <TrustItem icon={<Smartphone className="h-3.5 w-3.5" />}>
-                Mobile-first
-              </TrustItem>
-              <TrustItem icon={<Heart className="h-3.5 w-3.5" />}>
-                Free, no ads
-              </TrustItem>
-              <TrustItem icon={<ShieldCheck className="h-3.5 w-3.5" />}>
-                Sign in to save spots
-              </TrustItem>
-            </div>
+            <Reveal delay={0.28}>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-muted">
+                <TrustItem icon={<Smartphone className="h-3.5 w-3.5" />}>
+                  Mobile-first
+                </TrustItem>
+                <TrustItem icon={<Heart className="h-3.5 w-3.5" />}>
+                  Free, no ads
+                </TrustItem>
+                <TrustItem icon={<ShieldCheck className="h-3.5 w-3.5" />}>
+                  Sign in to save spots
+                </TrustItem>
+              </div>
+            </Reveal>
           </div>
 
           <div className="hidden lg:col-span-5 lg:block">
-            <MiniMapPreview />
+            <Reveal delay={0.2}>
+              <Parallax speed={0.15}>
+                <TiltCard>
+                  <RouteDrawMap />
+                </TiltCard>
+              </Parallax>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -126,42 +148,56 @@ export default function HomePage() {
         className="relative z-10 border-t border-border-subtle px-5 py-20 md:px-10 md:py-28"
       >
         <div className="mx-auto max-w-5xl">
-          <SectionLabel>The problem</SectionLabel>
-          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
-            Your first week shouldn&apos;t feel like
-            <br className="hidden md:block" /> a scavenger hunt.
-          </h2>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-text-secondary md:text-lg">
-            UNILAG is massive. The campus stretches from Akoka gate down past
-            the lagoon, with faculties tucked behind faculties, halls named
-            after people you haven&apos;t met, and a hostel called Jaja that
-            half the campus can&apos;t actually point to.
-          </p>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-text-secondary md:text-lg">
-            For a fresher, every walk is a guess. You miss class because Tayo
-            Aderinokun wasn&apos;t where you thought. You walk to DLI thinking
-            it&apos;s near Mass Comm. You ask five people and get five different
-            sets of directions. By the time you find New Hall, you&apos;ve done
-            4km in the sun.
-          </p>
+          <Reveal>
+            <SectionLabel>The problem</SectionLabel>
+          </Reveal>
+          <Reveal delay={0.06}>
+            <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
+              Your first week shouldn&apos;t feel like
+              <br className="hidden md:block" /> a scavenger hunt.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="mt-6 max-w-3xl text-base leading-relaxed text-text-secondary md:text-lg">
+              UNILAG is massive. The campus stretches from Akoka gate down past
+              the lagoon, with faculties tucked behind faculties, halls named
+              after people you haven&apos;t met, and a hostel called Jaja that
+              half the campus can&apos;t actually point to.
+            </p>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-text-secondary md:text-lg">
+              For a fresher, every walk is a guess. You miss class because Tayo
+              Aderinokun wasn&apos;t where you thought. You walk to DLI thinking
+              it&apos;s near Mass Comm. You ask five people and get five
+              different sets of directions. By the time you find New Hall,
+              you&apos;ve done 4km in the sun.
+            </p>
+          </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3">
-            <PainPoint
-              stat="20+"
-              label="minutes wasted per wrong turn"
-              detail="Multiply that across a week of new classes."
-            />
-            <PainPoint
-              stat="8"
-              label="faculties, dozens of departments"
-              detail="Spread across a campus most maps don't bother with."
-            />
-            <PainPoint
-              stat="1"
-              label="map that actually helps"
-              detail="The one you're looking at."
-            />
-          </div>
+          <Stagger className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3">
+            <StaggerItem>
+              <PainPoint
+                stat="20+"
+                label="minutes wasted per wrong turn"
+                detail="Multiply that across a week of new classes."
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <PainPoint
+                stat="8"
+                label="faculties, dozens of departments"
+                detail="Spread across a campus most maps don't bother with."
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <PainPoint
+                stat="1"
+                label="map that actually helps"
+                detail="The one you're looking at."
+              />
+            </StaggerItem>
+          </Stagger>
         </div>
       </section>
 
@@ -171,35 +207,49 @@ export default function HomePage() {
         className="relative z-10 border-t border-border-subtle px-5 py-20 md:px-10 md:py-28"
       >
         <div className="mx-auto max-w-5xl">
-          <SectionLabel>How it works</SectionLabel>
-          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
-            Three taps. You&apos;re there.
-          </h2>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
-            No twelve-screen onboarding. Open the map, search, walk.
-          </p>
+          <Reveal>
+            <SectionLabel>How it works</SectionLabel>
+          </Reveal>
+          <Reveal delay={0.06}>
+            <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
+              Three taps. You&apos;re there.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
+              No twelve-screen onboarding. Open the map, search, walk.
+            </p>
+          </Reveal>
 
-          <div className="mt-10 overflow-hidden rounded-xl border border-border-subtle bg-bg-elevated/30 p-5 md:p-8">
-            <DemoSearchPreview />
-          </div>
+          <Reveal delay={0.12}>
+            <div className="mt-10 overflow-hidden rounded-xl border border-border-subtle bg-bg-elevated/30 p-5 md:p-8">
+              <DemoSearchPreview />
+            </div>
+          </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
-            <StepCard
-              number="01"
-              title="Search anything"
-              body="Type 'mass comm', 'jaja', 'senate', or even 'engr 200' — fuzzy search finds the place even when you spell it wrong."
-            />
-            <StepCard
-              number="02"
-              title="Tap to preview"
-              body="See what the building is, what's inside, opening hours, and where it sits on campus before you commit to the walk."
-            />
-            <StepCard
-              number="03"
-              title="Get directions"
-              body="Real walking routes that follow actual campus paths — not a straight line through a fence. Distance and ETA included."
-            />
-          </div>
+          <Stagger className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+            <StaggerItem>
+              <StepCard
+                number="01"
+                title="Search anything"
+                body="Type 'mass comm', 'jaja', 'senate', or even 'engr 200' — fuzzy search finds the place even when you spell it wrong."
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <StepCard
+                number="02"
+                title="Tap to preview"
+                body="See what the building is, what's inside, opening hours, and where it sits on campus before you commit to the walk."
+              />
+            </StaggerItem>
+            <StaggerItem>
+              <StepCard
+                number="03"
+                title="Get directions"
+                body="Real walking routes that follow actual campus paths — not a straight line through a fence. Distance and ETA included."
+              />
+            </StaggerItem>
+          </Stagger>
         </div>
       </section>
 
@@ -209,82 +259,101 @@ export default function HomePage() {
         className="relative z-10 border-t border-border-subtle px-5 py-20 md:px-10 md:py-28"
       >
         <div className="mx-auto max-w-5xl">
-          <SectionLabel>What you can find</SectionLabel>
-          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
-            Everything you actually
-            <br className="hidden md:block" /> walk to.
-          </h2>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
-            We&apos;re not mapping every tree on campus. We&apos;re mapping the
-            places students go every day.
-          </p>
+          <Reveal>
+            <SectionLabel>What you can find</SectionLabel>
+          </Reveal>
+          <Reveal delay={0.06}>
+            <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
+              Everything you actually
+              <br className="hidden md:block" /> walk to.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
+              We&apos;re not mapping every tree on campus. We&apos;re mapping
+              the places students go every day.
+            </p>
+          </Reveal>
 
-          <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3 lg:grid-cols-4">
-            <CategoryTile
-              icon={<Building2 className="h-5 w-5" />}
-              label="Faculties"
-              examples="Science, Arts, Engr, Law"
-              colorVar="--cat-faculty"
-            />
-            <CategoryTile
-              icon={<BedDouble className="h-5 w-5" />}
-              label="Hostels"
-              examples="Jaja, Mariere, Moremi, New Hall"
-              colorVar="--cat-hostel"
-            />
-            <CategoryTile
-              icon={<BookOpen className="h-5 w-5" />}
-              label="Libraries"
-              examples="Main library, faculty reading rooms"
-              colorVar="--cat-library"
-            />
-            <CategoryTile
-              icon={<Coffee className="h-5 w-5" />}
-              label="Food spots"
-              examples="Cafeterias, food courts, kiosks"
-              colorVar="--cat-cafeteria"
-            />
-            <CategoryTile
-              icon={<Building2 className="h-5 w-5" />}
-              label="Admin"
-              examples="Senate, Bursary, Registry"
-              colorVar="--cat-admin"
-            />
-            <CategoryTile
-              icon={<Dumbbell className="h-5 w-5" />}
-              label="Sports"
-              examples="Sports centre, fields, courts"
-              colorVar="--cat-sports"
-            />
-            <CategoryTile
-              icon={<Stethoscope className="h-5 w-5" />}
-              label="Medical"
-              examples="Health centre, clinics"
-              colorVar="--cat-medical"
-            />
-            <CategoryTile
-              icon={<MapPin className="h-5 w-5" />}
-              label="Landmarks"
-              examples="Gates, parks, lagoon front"
-              colorVar="--cat-landmark"
-            />
-          </div>
+          <Stagger className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3 lg:grid-cols-4">
+            {[
+              {
+                icon: <Building2 className="h-5 w-5" />,
+                label: "Faculties",
+                examples: "Science, Arts, Engr, Law",
+                colorVar: "--cat-faculty",
+              },
+              {
+                icon: <BedDouble className="h-5 w-5" />,
+                label: "Hostels",
+                examples: "Jaja, Mariere, Moremi, New Hall",
+                colorVar: "--cat-hostel",
+              },
+              {
+                icon: <BookOpen className="h-5 w-5" />,
+                label: "Libraries",
+                examples: "Main library, faculty reading rooms",
+                colorVar: "--cat-library",
+              },
+              {
+                icon: <Coffee className="h-5 w-5" />,
+                label: "Food spots",
+                examples: "Cafeterias, food courts, kiosks",
+                colorVar: "--cat-cafeteria",
+              },
+              {
+                icon: <Building2 className="h-5 w-5" />,
+                label: "Admin",
+                examples: "Senate, Bursary, Registry",
+                colorVar: "--cat-admin",
+              },
+              {
+                icon: <Dumbbell className="h-5 w-5" />,
+                label: "Sports",
+                examples: "Sports centre, fields, courts",
+                colorVar: "--cat-sports",
+              },
+              {
+                icon: <Stethoscope className="h-5 w-5" />,
+                label: "Medical",
+                examples: "Health centre, clinics",
+                colorVar: "--cat-medical",
+              },
+              {
+                icon: <MapPin className="h-5 w-5" />,
+                label: "Landmarks",
+                examples: "Gates, parks, lagoon front",
+                colorVar: "--cat-landmark",
+              },
+            ].map((c) => (
+              <StaggerItem key={c.label}>
+                <CategoryTile
+                  icon={c.icon}
+                  label={c.label}
+                  examples={c.examples}
+                  colorVar={c.colorVar}
+                />
+              </StaggerItem>
+            ))}
+          </Stagger>
 
-          <div className="mt-10">
-            <div className="text-center font-display text-[10px] font-medium uppercase tracking-[0.2em] text-text-muted">
-              Including all UNILAG faculties
+          <Reveal>
+            <div className="mt-10">
+              <div className="text-center font-display text-[10px] font-medium uppercase tracking-[0.2em] text-text-muted">
+                Including all UNILAG faculties
+              </div>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-text-secondary md:gap-x-12">
+                <FacultyName>Science</FacultyName>
+                <FacultyName>Arts</FacultyName>
+                <FacultyName>Engineering</FacultyName>
+                <FacultyName>Law</FacultyName>
+                <FacultyName>Social Sciences</FacultyName>
+                <FacultyName>Education</FacultyName>
+                <FacultyName>Management</FacultyName>
+                <FacultyName>Environmental</FacultyName>
+              </div>
             </div>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-text-secondary md:gap-x-12">
-              <FacultyName>Science</FacultyName>
-              <FacultyName>Arts</FacultyName>
-              <FacultyName>Engineering</FacultyName>
-              <FacultyName>Law</FacultyName>
-              <FacultyName>Social Sciences</FacultyName>
-              <FacultyName>Education</FacultyName>
-              <FacultyName>Management</FacultyName>
-              <FacultyName>Environmental</FacultyName>
-            </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -294,74 +363,91 @@ export default function HomePage() {
         className="relative z-10 border-t border-border-subtle px-5 py-20 md:px-10 md:py-28"
       >
         <div className="mx-auto max-w-5xl">
-          <SectionLabel>The details</SectionLabel>
-          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
-            Built like a tool,
-            <br className="hidden md:block" /> not a brochure.
-          </h2>
+          <Reveal>
+            <SectionLabel>The details</SectionLabel>
+          </Reveal>
+          <Reveal delay={0.06}>
+            <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
+              Built like a tool,
+              <br className="hidden md:block" /> not a brochure.
+            </h2>
+          </Reveal>
 
-          <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle md:grid-cols-2 lg:grid-cols-3">
-            <FeatureCard
-              icon={<Search className="h-5 w-5" />}
-              title="Fuzzy search"
-              body="Type 'engr', 'mas com', or 'jaa hostel' — typos and shorthand still find the right place."
-              kbd="⌘ K"
-            />
-            <FeatureCard
-              icon={<Route className="h-5 w-5" />}
-              title="Real walking routes"
-              body="Powered by OpenStreetMap. Routes follow actual paths, not bird-flight straight lines."
-              kbd="↗"
-            />
-            <FeatureCard
-              icon={<Star className="h-5 w-5" />}
-              title="Favourites that sync"
-              body="Sign in to save your faculty, your hostel, your spot — and find them on any device."
-              kbd="★"
-            />
-            <FeatureCard
-              icon={<Navigation className="h-5 w-5" />}
-              title="Locate me"
-              body="One tap to drop your pin and see how far you are from anywhere on campus."
-              kbd="◎"
-            />
-            <FeatureCard
-              icon={<Compass className="h-5 w-5" />}
-              title="Freshers mode"
-              body="A focused starter view: your faculty, your hostel, the senate building, the medical centre."
-              kbd="◐"
-            />
-            <FeatureCard
-              icon={<WifiOff className="h-5 w-5" />}
-              title="Light on data"
-              body="Loads fast on a weak network. Built mobile-first because that's how you'll actually use it."
-              kbd="↯"
-            />
-          </div>
+          <Stagger className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle md:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                icon: <Search className="h-5 w-5" />,
+                title: "Fuzzy search",
+                body: "Type 'engr', 'mas com', or 'jaa hostel' — typos and shorthand still find the right place.",
+                kbd: "⌘ K",
+              },
+              {
+                icon: <Route className="h-5 w-5" />,
+                title: "Real walking routes",
+                body: "Powered by OpenStreetMap. Routes follow actual paths, not bird-flight straight lines.",
+                kbd: "↗",
+              },
+              {
+                icon: <Star className="h-5 w-5" />,
+                title: "Favourites that sync",
+                body: "Sign in to save your faculty, your hostel, your spot — and find them on any device.",
+                kbd: "★",
+              },
+              {
+                icon: <Navigation className="h-5 w-5" />,
+                title: "Locate me",
+                body: "One tap to drop your pin and see how far you are from anywhere on campus.",
+                kbd: "◎",
+              },
+              {
+                icon: <Compass className="h-5 w-5" />,
+                title: "Freshers mode",
+                body: "A focused starter view: your faculty, your hostel, the senate building, the medical centre.",
+                kbd: "◐",
+              },
+              {
+                icon: <WifiOff className="h-5 w-5" />,
+                title: "Light on data",
+                body: "Loads fast on a weak network. Built mobile-first because that's how you'll actually use it.",
+                kbd: "↯",
+              },
+            ].map((f) => (
+              <StaggerItem key={f.title}>
+                <FeatureCard
+                  icon={f.icon}
+                  title={f.title}
+                  body={f.body}
+                  kbd={f.kbd}
+                />
+              </StaggerItem>
+            ))}
+          </Stagger>
         </div>
       </section>
 
       {/* ============ TESTIMONIAL ============ */}
       <section className="relative z-10 border-t border-border-subtle px-5 py-20 md:px-10 md:py-28">
         <div className="mx-auto max-w-3xl text-center">
-          <Quote className="mx-auto h-8 w-8 text-accent" />
-          <blockquote className="mt-6 font-display text-2xl font-medium leading-snug tracking-tight text-text-primary md:text-4xl">
-            &ldquo;I missed my first GST lecture because I went to the wrong
-            block. By the second week I had given up on asking — I&apos;d just
-            show up early and hope. I wish this existed when I was a
-            fresher.&rdquo;
-          </blockquote>
-          <div className="mt-8 flex items-center justify-center gap-3 text-sm">
-            <div className="grid h-9 w-9 place-items-center rounded-full border border-border-default bg-bg-elevated font-display text-xs font-semibold text-accent">
-              UL
-            </div>
-            <div className="text-left">
-              <div className="font-medium text-text-primary">
-                Every UNILAG student, basically
+          <Reveal>
+            <Quote className="mx-auto h-8 w-8 text-accent" />
+            <blockquote className="mt-6 font-display text-2xl font-medium leading-snug tracking-tight text-text-primary md:text-4xl">
+              &ldquo;I missed my first GST lecture because I went to the wrong
+              block. By the second week I had given up on asking — I&apos;d just
+              show up early and hope. I wish this existed when I was a
+              fresher.&rdquo;
+            </blockquote>
+            <div className="mt-8 flex items-center justify-center gap-3 text-sm">
+              <div className="grid h-9 w-9 place-items-center rounded-full border border-border-default bg-bg-elevated font-display text-xs font-semibold text-accent">
+                UL
               </div>
-              <div className="text-text-muted">100L through 500L</div>
+              <div className="text-left">
+                <div className="font-medium text-text-primary">
+                  Every UNILAG student, basically
+                </div>
+                <div className="text-text-muted">100L through 500L</div>
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -372,46 +458,56 @@ export default function HomePage() {
       >
         <div className="mx-auto max-w-5xl">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-            <div>
-              <SectionLabel>Why it&apos;s free</SectionLabel>
-              <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
-                We built this because we needed it.
-              </h2>
-              <p className="mt-5 text-base leading-relaxed text-text-secondary">
-                NaviLag isn&apos;t a startup. There&apos;s no premium tier, no
-                investor deck, no plan to sell your data. It&apos;s a student
-                project that exists because Google Maps doesn&apos;t know what
-                Mass Comm is, and the school has bigger problems to solve than
-                making a wayfinding app.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-text-secondary">
-                If it helps you get to class on time, that&apos;s the whole
-                point. Spread the word. Tell a fresher.
-              </p>
-            </div>
+            <Reveal>
+              <div>
+                <SectionLabel>Why it&apos;s free</SectionLabel>
+                <h2 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
+                  We built this because we needed it.
+                </h2>
+                <p className="mt-5 text-base leading-relaxed text-text-secondary">
+                  NaviLag isn&apos;t a startup. There&apos;s no premium tier, no
+                  investor deck, no plan to sell your data. It&apos;s a student
+                  project that exists because Google Maps doesn&apos;t know what
+                  Mass Comm is, and the school has bigger problems to solve than
+                  making a wayfinding app.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-text-secondary">
+                  If it helps you get to class on time, that&apos;s the whole
+                  point. Spread the word. Tell a fresher.
+                </p>
+              </div>
+            </Reveal>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <ValuePill
-                icon={<ShieldCheck className="h-4 w-4" />}
-                title="No ads, ever"
-                body="Your map shouldn't try to sell you something while you're late to class."
-              />
-              <ValuePill
-                icon={<Heart className="h-4 w-4" />}
-                title="No tracking"
-                body="We don't sell data because we don't collect any beyond what's needed."
-              />
-              <ValuePill
-                icon={<Code2 className="h-4 w-4" />}
-                title="Student-built"
-                body="Made by UNILAG students, for UNILAG students. Want to contribute?"
-              />
-              <ValuePill
-                icon={<Clock className="h-4 w-4" />}
-                title="Always improving"
-                body="The dataset grows every week as we add real coordinates and details."
-              />
-            </div>
+            <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <StaggerItem>
+                <ValuePill
+                  icon={<ShieldCheck className="h-4 w-4" />}
+                  title="No ads, ever"
+                  body="Your map shouldn't try to sell you something while you're late to class."
+                />
+              </StaggerItem>
+              <StaggerItem>
+                <ValuePill
+                  icon={<Heart className="h-4 w-4" />}
+                  title="No tracking"
+                  body="We don't sell data because we don't collect any beyond what's needed."
+                />
+              </StaggerItem>
+              <StaggerItem>
+                <ValuePill
+                  icon={<Code2 className="h-4 w-4" />}
+                  title="Student-built"
+                  body="Made by UNILAG students, for UNILAG students. Want to contribute?"
+                />
+              </StaggerItem>
+              <StaggerItem>
+                <ValuePill
+                  icon={<Clock className="h-4 w-4" />}
+                  title="Always improving"
+                  body="The dataset grows every week as we add real coordinates and details."
+                />
+              </StaggerItem>
+            </Stagger>
           </div>
         </div>
       </section>
@@ -419,31 +515,35 @@ export default function HomePage() {
       {/* ============ BIG CTA ============ */}
       <section className="relative z-10 border-t border-border-subtle px-5 py-20 md:px-10 md:py-28">
         <div className="mx-auto max-w-4xl text-center">
-          <SectionLabel className="justify-center">Stop guessing</SectionLabel>
-          <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.0] tracking-[-0.02em] md:text-6xl lg:text-7xl">
-            Open the map.
-            <br />
-            <span className="text-text-muted">Find your class.</span>
-          </h2>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-text-secondary md:text-lg">
-            It takes longer to read this sentence than to find your faculty. Try
-            it.
-          </p>
-          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              href="/map"
-              className="group inline-flex items-center justify-center gap-2 rounded-md bg-accent px-6 py-3 font-medium text-accent-fg transition-colors hover:bg-accent-hover"
-            >
-              Open NaviLag
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <Link
-              href="/sign-up"
-              className="inline-flex items-center justify-center gap-2 rounded-md border border-border-default bg-bg-elevated/50 px-6 py-3 font-medium text-text-primary backdrop-blur-sm transition-colors hover:bg-bg-elevated"
-            >
-              Create an account
-            </Link>
-          </div>
+          <Reveal>
+            <SectionLabel className="justify-center">
+              Stop guessing
+            </SectionLabel>
+            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.0] tracking-[-0.02em] md:text-6xl lg:text-7xl">
+              Open the map.
+              <br />
+              <span className="text-text-muted">Find your class.</span>
+            </h2>
+            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-text-secondary md:text-lg">
+              It takes longer to read this sentence than to find your faculty.
+              Try it.
+            </p>
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link
+                href="/map"
+                className="group inline-flex items-center justify-center gap-2 rounded-md bg-accent px-6 py-3 font-medium text-accent-fg transition-colors hover:bg-accent-hover"
+              >
+                Open NaviLag
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                href="/sign-up"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-border-default bg-bg-elevated/50 px-6 py-3 font-medium text-text-primary backdrop-blur-sm transition-colors hover:bg-bg-elevated"
+              >
+                Create an account
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -562,7 +662,7 @@ function PainPoint({
   detail: string;
 }) {
   return (
-    <div className="bg-bg-base p-6 md:p-8">
+    <div className="h-full bg-bg-base p-6 md:p-8">
       <div className="font-display text-4xl font-semibold tracking-tight text-accent md:text-5xl">
         {stat}
       </div>
@@ -584,7 +684,7 @@ function StepCard({
   body: string;
 }) {
   return (
-    <div className="relative rounded-lg border border-border-subtle bg-bg-elevated/40 p-6 transition-colors hover:border-border-default hover:bg-bg-elevated md:p-8">
+    <div className="relative h-full rounded-lg border border-border-subtle bg-bg-elevated/40 p-6 transition-colors hover:border-border-default hover:bg-bg-elevated md:p-8">
       <div className="font-display text-xs font-medium tracking-widest text-text-muted">
         {number}
       </div>
@@ -608,7 +708,7 @@ function CategoryTile({
   colorVar: string;
 }) {
   return (
-    <div className="group flex flex-col gap-3 bg-bg-base p-5 transition-colors hover:bg-bg-elevated/50">
+    <div className="group flex h-full flex-col gap-3 bg-bg-base p-5 transition-colors hover:bg-bg-elevated/50">
       <div
         className="grid h-9 w-9 place-items-center rounded-md border border-border-default"
         style={{
@@ -640,7 +740,7 @@ function FeatureCard({
   kbd: string;
 }) {
   return (
-    <div className="group relative flex flex-col gap-3 bg-bg-base p-6 transition-colors hover:bg-bg-elevated/50 md:p-8">
+    <div className="group relative flex h-full flex-col gap-3 bg-bg-base p-6 transition-colors hover:bg-bg-elevated/50 md:p-8">
       <div className="flex items-center justify-between">
         <div className="grid h-9 w-9 place-items-center rounded-md border border-border-default bg-bg-elevated text-text-primary">
           {icon}
@@ -675,7 +775,7 @@ function ValuePill({
   body: string;
 }) {
   return (
-    <div className="rounded-lg border border-border-subtle bg-bg-elevated/40 p-4">
+    <div className="h-full rounded-lg border border-border-subtle bg-bg-elevated/40 p-4">
       <div className="grid h-8 w-8 place-items-center rounded-md border border-border-subtle bg-bg-elevated text-accent">
         {icon}
       </div>

@@ -44,8 +44,15 @@ import MapControls from "./MapControls";
 // Tile layer constants
 // ---------------------------------------------------------------------------
 
+const CARTO_API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY;
+
+// CARTO basemaps require an API key to remove the 'API KEY REQUIRED' watermark.
+// If NEXT_PUBLIC_MAP_TILE_URL is set, it overrides the default CARTO dark tile URL.
 const DARK_TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+  process.env.NEXT_PUBLIC_MAP_TILE_URL ||
+  (CARTO_API_KEY
+    ? `https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_API_KEY}`
+    : `https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png`);
 
 const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
