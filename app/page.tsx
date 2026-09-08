@@ -29,6 +29,7 @@ import TiltCard from "@/components/motion/TiltCard";
 import Parallax from "@/components/motion/Parallax";
 import RouteDrawMap from "@/components/motion/RouteDrawMap";
 import CampusGallery from "@/components/home/CampusGallery";
+import CampusDistanceCalculator from "@/components/home/CampusDistanceCalculator";
 
 export default function HomePage() {
   return (
@@ -198,6 +199,13 @@ export default function HomePage() {
               />
             </StaggerItem>
           </Stagger>
+
+          {/* Interactive Walk & Distance Estimator */}
+          <div className="mt-12">
+            <Reveal>
+              <CampusDistanceCalculator />
+            </Reveal>
+          </div>
         </div>
       </section>
 

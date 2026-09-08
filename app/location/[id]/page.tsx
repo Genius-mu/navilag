@@ -155,7 +155,24 @@ export default async function LocationDetailPage({
       {/* ============ Hero ============ */}
       <section className="relative z-10 px-6 pt-10 pb-12 md:px-10 md:pt-16">
         <div className="mx-auto max-w-3xl">
-          <CategoryBadge category={location.category} />
+          {location.image && (
+            <div className="relative mb-8 aspect-[16/9] w-full overflow-hidden rounded-xl border border-border-default shadow-xl">
+              <img
+                src={location.image}
+                alt={location.name}
+                className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-bg-surface via-transparent to-transparent opacity-80" />
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                <CategoryBadge category={location.category} />
+                <div className="rounded-full bg-bg-surface/80 px-3 py-1 text-xs font-semibold text-text-primary backdrop-blur-md">
+                  UNILAG Akoka
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!location.image && <CategoryBadge category={location.category} />}
 
           <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.0] tracking-[-0.02em] text-text-primary md:text-6xl">
             {location.name}

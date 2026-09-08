@@ -41,6 +41,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import PersonalizedFreshers from "@/components/freshers/PersonalizedFreshers";
 import ScreeningTrail from "@/components/freshers/ScreeningTrail";
 import CampusSurvivalSpots from "@/components/freshers/CampusSurvivalSpots";
+import FresherChecklist from "@/components/freshers/FresherChecklist";
 import SiteFooter from "@/components/layout/SiteFooter";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
@@ -233,6 +234,15 @@ export default function FreshersPage() {
         <div className="mx-auto max-w-3xl">
           <Reveal>
             <CampusSurvivalSpots />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============ Interactive Fresher Readiness Checklist ============ */}
+      <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10">
+        <div className="mx-auto max-w-3xl">
+          <Reveal>
+            <FresherChecklist />
           </Reveal>
         </div>
       </section>

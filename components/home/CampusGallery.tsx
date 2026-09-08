@@ -22,7 +22,9 @@ import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 type Photo = { src: string; label: string; span?: "wide" | "tall" | "normal" };
 
 const PHOTOS: Photo[] = [
-  // empty for now — fill with real UNILAG photos
+  { src: "/locations/senate-building.jpg", label: "Senate Building", span: "wide" },
+  { src: "/locations/faculty-of-science.jpg", label: "Faculty of Science", span: "normal" },
+  { src: "/locations/main-library.jpg", label: "Main Library", span: "normal" },
 ];
 
 // Placeholder frames shown until real photos land

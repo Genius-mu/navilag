@@ -44,6 +44,7 @@ export const LOCATIONS: Location[] = [
       "Department of Microbiology",
     ],
     freshersPick: true,
+    image: "/locations/faculty-of-science.jpg",
   },
   {
     id: "faculty-of-arts",
@@ -215,6 +216,7 @@ export const LOCATIONS: Location[] = [
       "The university's central library — study halls, e-resources, archives.",
     hours: "Mon–Fri · 8:00–22:00 · Sat 9:00–17:00",
     freshersPick: true,
+    image: "/locations/main-library.jpg",
   },
 
   // -------------------------------------------------------------------
@@ -229,6 +231,7 @@ export const LOCATIONS: Location[] = [
     shortDescription:
       "The main administrative building — Vice-Chancellor's office, registry, and senate chamber.",
     freshersPick: true,
+    image: "/locations/senate-building.jpg",
   },
   {
     id: "main-auditorium",
