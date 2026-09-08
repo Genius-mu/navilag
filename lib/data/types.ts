@@ -88,6 +88,8 @@ export type Location = {
   nearby?: string[];
   /** Surfaced on the freshers page when true. */
   freshersPick?: boolean;
+  /** Intent keywords and tags for search & survival filters (e.g. ["toxicology", "photocopy", "shuttle"]). */
+  tags?: string[];
 };
 
 // ---------------------------------------------------------------------------
@@ -102,7 +104,7 @@ export type SearchResult = {
   location: Location;
   score: number;
   /** Which field actually matched — useful for highlighting later. */
-  matchedOn: "name" | "alias" | "description" | "contains" | "faculty";
+  matchedOn: "name" | "alias" | "description" | "contains" | "faculty" | "tag";
 };
 
 // ---------------------------------------------------------------------------

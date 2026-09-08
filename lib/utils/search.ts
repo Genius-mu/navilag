@@ -29,6 +29,7 @@ const FUSE_OPTIONS: IFuseOptions<Location> = {
   keys: [
     { name: "name", weight: 1.0 },
     { name: "aliases", weight: 0.95 },
+    { name: "tags", weight: 0.85 },
     { name: "faculty", weight: 0.5 },
     { name: "contains", weight: 0.4 },
     { name: "shortDescription", weight: 0.2 },
@@ -90,6 +91,8 @@ function inferMatchedField(
   switch (key) {
     case "aliases":
       return "alias";
+    case "tags":
+      return "tag";
     case "shortDescription":
       return "description";
     case "contains":

@@ -321,6 +321,191 @@ export const LOCATIONS: Location[] = [
     coords: { lat: 6.5212, lng: 3.4029 },
     shortDescription: "Secondary entrance to campus.",
   },
+
+  // -------------------------------------------------------------------
+  // FRESHER SCREENING & REGISTRATION HUBS
+  // -------------------------------------------------------------------
+  {
+    id: "sofoluwe-cits",
+    name: "Adetokunbo Babatunde Sofoluwe CITS Centre",
+    aliases: ["cits", "cits centre", "biometrics centre", "ict centre", "sofoluwe cits"],
+    category: "admin",
+    coords: { lat: 6.5175, lng: 3.399 },
+    shortDescription: "UNILAG ICT & Biometric Capture Hub for Fresher Screening.",
+    description:
+      "The main centre for student online registration, ICT operations, and initial biometric captures during fresher screening.",
+    freshersPick: true,
+    tags: ["screening", "biometrics", "cits", "ict", "registration"],
+  },
+  {
+    id: "jelili-omotola-hall",
+    name: "Jelili Omotola Multipurpose Hall",
+    aliases: ["multipurpose hall", "mph", "jelili hall", "screening hall"],
+    category: "admin",
+    coords: { lat: 6.5181, lng: 3.3995 },
+    shortDescription:
+      "Central venue for toxicology tests, document verification & matriculation.",
+    description:
+      "High-capacity multipurpose complex where freshers conduct toxicology screening, clearance document verification, and attend matriculation events.",
+    freshersPick: true,
+    tags: ["screening", "toxicology", "verification", "clearance", "matriculation"],
+  },
+
+  // -------------------------------------------------------------------
+  // CRITICAL LECTURE THEATRES & GST HUBS
+  // -------------------------------------------------------------------
+  {
+    id: "tayo-aderinokun-hall",
+    name: "Tayo Aderinokun Lecture Hall",
+    aliases: ["tayo aderinokun", "tayo hall", "aderinokun hall"],
+    category: "faculty",
+    coords: { lat: 6.5165, lng: 3.3965 },
+    shortDescription: "Major lecture auditorium near Faculty of Social Sciences.",
+    description:
+      "High-capacity lecture theatre hosting 100-level GST courses, general lectures, and faculty symposia.",
+    freshersPick: true,
+    tags: ["gst", "lecture hall", "100-level", "auditorium"],
+  },
+  {
+    id: "afe-babalola-auditorium",
+    name: "Afe Babalola Auditorium",
+    aliases: ["afe babalola", "afe hall", "babalola hall"],
+    category: "faculty",
+    coords: { lat: 6.517, lng: 3.3977 },
+    shortDescription: "Prominent lecture and event auditorium.",
+    description:
+      "A major campus hall used for large combined lecture cohorts (GST), inaugural lectures, and student conferences.",
+    freshersPick: true,
+    tags: ["gst", "auditorium", "lecture hall"],
+  },
+  {
+    id: "gst-complex",
+    name: "General Studies (GST) Lecture Complex",
+    aliases: ["gst hall", "gst complex", "gst 102", "gst 105"],
+    category: "faculty",
+    coords: { lat: 6.5178, lng: 3.397 },
+    shortDescription:
+      "Central hub for university-wide General Studies (GST) lectures.",
+    description:
+      "Dedicated lecture hall complex where first-year students across all faculties take compulsory GST courses.",
+    freshersPick: true,
+    tags: ["gst", "general studies", "100-level", "lecture hall"],
+  },
+
+  // -------------------------------------------------------------------
+  // CAB & SHUTTLE DROP PINS
+  // -------------------------------------------------------------------
+  {
+    id: "main-gate-shuttle-park",
+    name: "Main Gate Shuttle Park & Cab Stand",
+    aliases: ["shuttle park", "main gate cabs", "campus cab drop", "main gate bus stop"],
+    category: "landmark",
+    coords: { lat: 6.5149, lng: 3.3948 },
+    shortDescription: "Primary drop-off point for intra-campus shuttles and Akoka taxis.",
+    description:
+      "Where off-campus campus cabs, shuttles, and buses drop off students entering through the Main Gate.",
+    freshersPick: true,
+    tags: ["shuttle", "cab drop", "bus stop", "transport"],
+  },
+  {
+    id: "new-hall-cab-drop",
+    name: "New Hall Cab Drop & Bus Stop",
+    aliases: ["new hall drop", "fagunwa drop", "new hall bus stop"],
+    category: "landmark",
+    coords: { lat: 6.52, lng: 3.4005 },
+    shortDescription: "Shuttle and cab drop-off right outside New Hall complex.",
+    description:
+      "Direct shuttle stop servicing New Hall, Moremi, and DLI student traffic.",
+    freshersPick: true,
+    tags: ["shuttle", "cab drop", "bus stop", "new hall"],
+  },
+  {
+    id: "education-cab-park",
+    name: "Education Cab & Shuttle Park",
+    aliases: ["edu cab drop", "education bus stop", "edu shuttle park"],
+    category: "landmark",
+    coords: { lat: 6.5186, lng: 3.3972 },
+    shortDescription: "Central campus shuttle junction near Faculty of Education.",
+    description:
+      "Key cab drop location connecting the northern academic zone, Education, and Science faculties.",
+    tags: ["shuttle", "cab drop", "bus stop", "transport"],
+  },
+
+  // -------------------------------------------------------------------
+  // CAMPUS SURVIVAL PINS — FOOD & CHILL
+  // -------------------------------------------------------------------
+  {
+    id: "new-hall-buttery",
+    name: "New Hall Buttery & Shopping Complex",
+    aliases: ["new hall buttery", "new hall shops", "buttery"],
+    category: "cafeteria",
+    coords: { lat: 6.5203, lng: 3.4009 },
+    shortDescription: "Bustling student food courts, snack shops, and late-night snacks.",
+    description:
+      "Popular food and retail hub inside New Hall offering cooked meals, pastries, cold drinks, and daily necessities.",
+    freshersPick: true,
+    tags: ["food", "chill", "snacks", "buttery", "drinks"],
+  },
+  {
+    id: "arts-car-park-vendors",
+    name: "Faculty of Arts Car Park Food Vendors",
+    aliases: ["arts vendors", "arts food", "arts car park food"],
+    category: "cafeteria",
+    coords: { lat: 6.5168, lng: 3.3971 },
+    shortDescription: "Shaded food kiosks for quick lunches between lectures.",
+    description:
+      "A favorite spot for students to grab affordable rice, swallow, shawarma, and drinks between classes.",
+    tags: ["food", "chill", "lunch", "vendors"],
+  },
+  {
+    id: "senate-cafeteria",
+    name: "Senate Building Cafeteria",
+    aliases: ["senate caf", "senate food", "staff caf"],
+    category: "cafeteria",
+    coords: { lat: 6.517, lng: 3.3994 },
+    shortDescription: "Air-conditioned cafeteria behind the Senate Building.",
+    description:
+      "Offers a serene dining space with affordable lunch options for staff and students.",
+    tags: ["food", "chill", "dining"],
+  },
+
+  // -------------------------------------------------------------------
+  // CAMPUS SURVIVAL PINS — DOCUMENT PREP & PRINTING
+  // -------------------------------------------------------------------
+  {
+    id: "dli-print-hub",
+    name: "DLI Express Printing & Cybercafe Hub",
+    aliases: ["dli photocopy", "dli print shop", "dli cybercafe"],
+    category: "admin",
+    coords: { lat: 6.5197, lng: 3.4001 },
+    shortDescription: "Fast document printing, photocopying, and passport photo hub.",
+    description:
+      "Crucial spot for freshers needing quick document photocopies, screening printouts, and passport photography near DLI.",
+    freshersPick: true,
+    tags: ["photocopy", "printing", "document prep", "cybercafe"],
+  },
+  {
+    id: "edu-print-hub",
+    name: "Faculty of Education Business & Print Centre",
+    aliases: ["edu photocopy", "edu print shop", "education printing"],
+    category: "admin",
+    coords: { lat: 6.5188, lng: 3.3976 },
+    shortDescription: "Reliable photocopying, printing, and binding services.",
+    description:
+      "High-speed document printing and binding hub serving Education and Science students.",
+    tags: ["photocopy", "printing", "document prep"],
+  },
+  {
+    id: "new-hall-print-hub",
+    name: "New Hall Document & Photocopy Centre",
+    aliases: ["new hall photocopy", "new hall print", "new hall cybercafe"],
+    category: "admin",
+    coords: { lat: 6.5202, lng: 3.401 },
+    shortDescription: "Late-night document printing and photocopy centre inside New Hall.",
+    description:
+      "Offers quick document prep, printing, laminating, and scanning for hostellites.",
+    tags: ["photocopy", "printing", "document prep"],
+  },
 ];
 
 // ---------------------------------------------------------------------
