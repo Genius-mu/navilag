@@ -97,6 +97,16 @@ export default async function FacultyPage({
     countsByCode.set(p.course_code, (countsByCode.get(p.course_code) ?? 0) + 1);
   }
 
+  // Lecture-note counts (empty if the notes table isn't set up yet)
+  const { data: noteRows } = await supabase
+    .from("course_notes")
+    .select("course_code")
+    .in("course_code", codes.length > 0 ? codes : ["__none__"]);
+  const notesByCode = new Map<string, number>();
+  for (const n of noteRows ?? []) {
+    notesByCode.set(n.course_code, (notesByCode.get(n.course_code) ?? 0) + 1);
+  }
+
   return (
     <main className="relative min-h-dvh overflow-hidden">
       <BackdropGrid />
@@ -146,6 +156,7 @@ export default async function FacultyPage({
                 title={course.title}
                 isGeneralStudies={course.is_general_studies}
                 paperCount={countsByCode.get(course.code) ?? 0}
+                noteCount={notesByCode.get(course.code) ?? 0}
               />
             ))}
           </div>
@@ -170,13 +181,15 @@ function CourseCard({
   title,
   isGeneralStudies,
   paperCount,
+  noteCount,
 }: {
   code: string;
   title: string;
   isGeneralStudies: boolean;
   paperCount: number;
+  noteCount: number;
 }) {
-  const isEmpty = paperCount === 0;
+  const isEmpty = paperCount === 0 && noteCount === 0;
   const slug = code.toLowerCase();
 
   return (
@@ -225,7 +238,12 @@ function CourseCard({
         >
           {isEmpty
             ? "No papers yet"
-            : `${paperCount} paper${paperCount === 1 ? "" : "s"}`}
+            : [
+                paperCount > 0 && `${paperCount} paper${paperCount === 1 ? "" : "s"}`,
+                noteCount > 0 && `${noteCount} note${noteCount === 1 ? "" : "s"}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
         </div>
       </div>
 
