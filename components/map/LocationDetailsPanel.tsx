@@ -22,7 +22,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   X,
   Star,
@@ -39,11 +39,13 @@ import {
   MapPin,
   Footprints,
   GitCompare,
+  LogIn,
 } from "lucide-react";
 
 import { CATEGORY_LIST } from "@/lib/data/categories";
 import { useMapStore, useFavoritesStore } from "@/lib/store/useMapStore";
-import { useIsSignedIn } from "@/lib/store/useAuthStore";
+import { useAuthStatus, useIsSignedIn } from "@/lib/store/useAuthStore";
+import { useExplorerStore, FREE_ROUTES } from "@/lib/store/useExplorerStore";
 import { useGeolocation } from "@/lib/hooks/useGeolocation";
 import { useRoute } from "@/lib/hooks/useRoute";
 import {
@@ -424,8 +426,19 @@ function DirectionsButton({
   const { fetchRoute, isLoading: isRouting, error: routeError } = useRoute();
   const route = useMapStore((s) => s.route);
   const routeDestinationId = useMapStore((s) => s.routeDestinationId);
+  const router = useRouter();
+  const authStatus = useAuthStatus();
+  const freeRoutesUsed = useExplorerStore((s) => s.freeRoutesUsed);
+  const spendFreeRoute = useExplorerStore((s) => s.spendFreeRoute);
 
   const [intent, setIntent] = useState(false);
+  // Set when a signed-out visitor asks for directions; the free route is
+  // only counted once a route actually appears (a failed GPS fix is free).
+  const pendingFreeRoute = useRef(false);
+
+  const signedIn = authStatus === "signed-in";
+  const freeLeft = Math.max(0, FREE_ROUTES - freeRoutesUsed);
+  const needsSignIn = authStatus === "signed-out" && freeLeft === 0;
 
   useEffect(() => {
     if (
@@ -453,7 +466,20 @@ function DirectionsButton({
     fetchRoute,
   ]);
 
+  const hasActiveRoute = !!route && routeDestinationId === destinationId;
+  useEffect(() => {
+    if (pendingFreeRoute.current && hasActiveRoute) {
+      pendingFreeRoute.current = false;
+      spendFreeRoute();
+    }
+  }, [hasActiveRoute, spendFreeRoute]);
+
   const handleClick = () => {
+    if (needsSignIn) {
+      router.push(`/sign-in?next=${encodeURIComponent(`/map?id=${destinationId}`)}`);
+      return;
+    }
+    if (!signedIn) pendingFreeRoute.current = true;
     setIntent(true);
     if (!geo.position) {
       geo.request();
@@ -471,6 +497,7 @@ function DirectionsButton({
 
   let label: string;
   if (hasActiveRouteToThis) label = "Route shown on map";
+  else if (needsSignIn) label = "Sign in for directions";
   else if (geo.isLoading) label = "Finding you…";
   else if (isRouting) label = "Building route…";
   else label = "Directions";
@@ -492,11 +519,21 @@ function DirectionsButton({
       >
         {isLoading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
+        ) : needsSignIn ? (
+          <LogIn className="h-4 w-4" />
         ) : (
           <Navigation className="h-4 w-4" />
         )}
         {label}
       </button>
+
+      {authStatus === "signed-out" && !hasActiveRouteToThis && (
+        <span className="text-center text-[11px] text-text-muted">
+          {needsSignIn
+            ? `You've used your ${FREE_ROUTES} free routes — it's free to sign up.`
+            : `${freeLeft} free route${freeLeft === 1 ? "" : "s"} left · sign in for unlimited`}
+        </span>
+      )}
 
       {geo.error && (
         <div className="flex items-start gap-1.5 text-[11px] text-danger">

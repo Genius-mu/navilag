@@ -40,7 +40,9 @@ function SignInForm() {
   const searchParams = useSearchParams();
   const supabase = createClient();
 
-  const nextPath = searchParams.get("next") || "/map";
+  // Only same-site paths — never bounce a fresh login to another domain.
+  const rawNext = searchParams.get("next") || "/map";
+  const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\") ? rawNext : "/map";
   const justReset = searchParams.get("reset") === "1";
   const authError = searchParams.get("auth_error") === "1";
 

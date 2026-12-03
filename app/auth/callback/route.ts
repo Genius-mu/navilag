@@ -26,7 +26,11 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
-  const next = searchParams.get("next") ?? "/map";
+  // Only same-site paths: "@evil.com" or "//evil.com" would otherwise turn
+  // `${origin}${next}` into a redirect to another domain.
+  const rawNext = searchParams.get("next") ?? "/map";
+  const next =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\") ? rawNext : "/map";
 
   // ---------- Flow 1: code exchange ----------
   const code = searchParams.get("code");
