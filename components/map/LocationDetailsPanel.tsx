@@ -55,6 +55,7 @@ import {
 import type { CategoryId, Location } from "@/lib/data/types";
 
 import RouteSteps from "./RouteSteps";
+import ExplorerActions from "./ExplorerActions";
 
 const ICONS = {
   Building2,
@@ -208,6 +209,8 @@ export default function LocationDetailsPanel({
             />
             <FavoriteButton locationId={location.id} />
           </div>
+
+          <ExplorerActions location={location} />
 
           {/* Compare action — secondary button row */}
           <div className="mt-2">
@@ -405,7 +408,7 @@ function Pill({
 }
 
 // ---------------------------------------------------------------------------
-// Directions button — gated to signed-in users
+// Directions button — free for everyone (no sign-in wall for freshers)
 // ---------------------------------------------------------------------------
 
 function DirectionsButton({
@@ -417,8 +420,6 @@ function DirectionsButton({
   destinationLng: number;
   destinationId: string;
 }) {
-  const router = useRouter();
-  const isSignedIn = useIsSignedIn();
   const geo = useGeolocation();
   const { fetchRoute, isLoading: isRouting, error: routeError } = useRoute();
   const route = useMapStore((s) => s.route);
@@ -453,10 +454,6 @@ function DirectionsButton({
   ]);
 
   const handleClick = () => {
-    if (!isSignedIn) {
-      router.push(`/sign-in?next=/map?id=${destinationId}`);
-      return;
-    }
     setIntent(true);
     if (!geo.position) {
       geo.request();
@@ -473,8 +470,7 @@ function DirectionsButton({
   const hasActiveRouteToThis = route && routeDestinationId === destinationId;
 
   let label: string;
-  if (!isSignedIn) label = "Sign in for directions";
-  else if (hasActiveRouteToThis) label = "Route shown on map";
+  if (hasActiveRouteToThis) label = "Route shown on map";
   else if (geo.isLoading) label = "Finding you…";
   else if (isRouting) label = "Building route…";
   else label = "Directions";

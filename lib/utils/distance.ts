@@ -12,8 +12,8 @@ import type { LatLng } from "@/lib/data/types";
 // Earth's mean radius in meters
 const EARTH_RADIUS_M = 6_371_000;
 
-// Average walking speed in meters per second (~5 km/h)
-const WALKING_SPEED_MPS = 1.4;
+// Average campus walking pace in m/s (~4.7 km/h — crowds, crossings, heat)
+const WALKING_SPEED_MPS = 1.3;
 
 /**
  * Haversine distance between two lat/lng points, in meters.

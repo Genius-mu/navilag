@@ -39,7 +39,16 @@ type MapState = {
 
   route: Route | null;
   routeDestinationId: string | null;
-  setRoute: (route: Route | null, destinationId?: string | null) => void;
+  /** Where the walk starts (user's GPS fix, or a gate when off-campus). */
+  routeOrigin: LatLng | null;
+  /** Human label for the origin when it isn't "you", e.g. "Main Gate". */
+  routeOriginLabel: string | null;
+  setRoute: (
+    route: Route | null,
+    destinationId?: string | null,
+    origin?: LatLng | null,
+    originLabel?: string | null,
+  ) => void;
   clearRoute: () => void;
 
   isSearchOpen: boolean;
@@ -98,9 +107,17 @@ export const useMapStore = create<MapState>((set, get) => ({
 
   route: null,
   routeDestinationId: null,
-  setRoute: (route, destinationId = null) =>
-    set({ route, routeDestinationId: destinationId }),
-  clearRoute: () => set({ route: null, routeDestinationId: null }),
+  routeOrigin: null,
+  routeOriginLabel: null,
+  setRoute: (route, destinationId = null, origin = null, originLabel = null) =>
+    set({
+      route,
+      routeDestinationId: destinationId,
+      routeOrigin: origin,
+      routeOriginLabel: originLabel,
+    }),
+  clearRoute: () =>
+    set({ route: null, routeDestinationId: null, routeOrigin: null, routeOriginLabel: null }),
 
   isSearchOpen: false,
   setSearchOpen: (open) => set({ isSearchOpen: open }),
@@ -165,6 +182,8 @@ export const useMapStore = create<MapState>((set, get) => ({
       compareLocationId: null,
       route: null,
       routeDestinationId: null,
+      routeOrigin: null,
+      routeOriginLabel: null,
     }),
 }));
 

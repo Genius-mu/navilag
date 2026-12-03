@@ -167,78 +167,279 @@ body {
 }
 
 /* ---------------------------------------------------------------
-   Leaflet dark overrides — applied globally so the map blends in
+   3D map (MapLibre) — chrome, pins, user dot, boot loader
    --------------------------------------------------------------- */
 
-.leaflet-container {
-  background: var(--bg-base) !important;
-  font-family: var(--font-sans), system-ui, sans-serif !important;
+.navilag-map {
+  background: var(--bg-base);
+}
+.navilag-map .maplibregl-canvas {
   outline: none;
 }
-
-.leaflet-control-attribution {
-  background: rgba(20, 20, 24, 0.7) !important;
+.maplibregl-ctrl-attrib {
+  background: rgba(20, 20, 24, 0.75) !important;
   color: var(--text-muted) !important;
-  backdrop-filter: blur(8px);
-  border-radius: var(--radius-sm) 0 0 0 !important;
-  font-size: 10px !important;
-  padding: 2px 6px !important;
+  font-size: 10px;
 }
-.leaflet-control-attribution a {
+.maplibregl-ctrl-attrib a {
   color: var(--text-secondary) !important;
 }
+.maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+@media (max-width: 767px) {
+  .navilag-map .maplibregl-ctrl-bottom-left {
+    bottom: 4px;
+  }
+}
 
-.leaflet-control-zoom {
-  border: 1px solid var(--border-default) !important;
-  box-shadow: var(--shadow-md) !important;
-  border-radius: var(--radius-md) !important;
+/* Place pin: a floating head on a thin stem — reads as 3D when tilted.
+   The wrapper is positioned by MapLibre; never transform it ourselves. */
+.navilag-pin-wrap {
+  width: 30px;
+  height: 40px;
+}
+.navilag-pin {
+  --pin: var(--accent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 30px;
+  height: 40px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 220ms var(--ease-out);
+  transform-origin: bottom center;
+}
+.navilag-pin:hover {
+  transform: scale(1.12);
+}
+.navilag-pin__head {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--pin);
+  border: 2.5px solid #0a0a0c;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--pin) 22%, transparent),
+    0 6px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 220ms var(--ease-out);
+}
+.navilag-pin__core {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #0a0a0c;
+}
+.navilag-pin__stem {
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(var(--pin), transparent);
+  opacity: 0.85;
+}
+.navilag-pin__pulse {
+  position: absolute;
+  top: -4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--pin);
+  opacity: 0;
+  pointer-events: none;
+}
+.navilag-pin__label {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  white-space: nowrap;
+  max-width: 160px;
   overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(10, 10, 12, 0.82);
+  border: 1px solid var(--border-default);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
 }
-.leaflet-control-zoom a {
-  background: var(--bg-overlay) !important;
-  color: var(--text-primary) !important;
-  border-color: var(--border-subtle) !important;
-  transition: background 150ms var(--ease-out);
+.show-labels .navilag-pin__label,
+.navilag-pin.is-active .navilag-pin__label,
+.navilag-pin:hover .navilag-pin__label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
-.leaflet-control-zoom a:hover {
-  background: var(--bg-hover) !important;
+.navilag-pin.is-active .navilag-pin__head {
+  transform: scale(1.3) translateY(-4px);
+}
+.navilag-pin.is-active .navilag-pin__stem {
+  height: 20px;
+}
+.navilag-pin.is-active .navilag-pin__pulse {
+  animation: navilag-pin-pulse 1.8s var(--ease-out) infinite;
+}
+/* Discovered places get a gold check ring */
+.navilag-pin.is-visited .navilag-pin__head {
+  border-color: #fbbf24;
+}
+.navilag-pin.is-visited .navilag-pin__core {
+  background: #fbbf24;
+}
+@keyframes navilag-pin-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
 }
 
-.leaflet-popup-content-wrapper {
-  background: var(--bg-overlay) !important;
-  color: var(--text-primary) !important;
-  border: 1px solid var(--border-default) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: var(--shadow-lg) !important;
+/* "You are here" — dot, pulse, and a heading cone once you move */
+.navilag-me {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
 }
-.leaflet-popup-tip {
-  background: var(--bg-overlay) !important;
-  border: 1px solid var(--border-default) !important;
+.navilag-me__dot {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #5cb0ff;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 10px rgba(59, 158, 255, 0.7);
+}
+.navilag-me__pulse {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #3b9eff;
+  animation: navilag-pin-pulse 2.2s ease-out infinite;
+}
+.navilag-me__cone {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-bottom: 32px solid rgba(59, 158, 255, 0.35);
+  opacity: 0;
+  transition: opacity 300ms;
+}
+.navilag-me.has-heading .navilag-me__cone {
+  opacity: 1;
 }
 
-/* ---------------------------------------------------------------
-   NaviLag custom markers
-   --------------------------------------------------------------- */
-
-.navilag-marker-wrapper {
-  background: transparent !important;
-  border: none !important;
+/* Boot loader — a tilting map plate with a dropping pin */
+.navilag-boot {
+  perspective: 600px;
+  position: relative;
+  width: 120px;
+  height: 90px;
+}
+.navilag-boot__plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background:
+    linear-gradient(to right, rgba(59, 158, 255, 0.15) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(to bottom, rgba(59, 158, 255, 0.15) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--bg-elevated);
+  animation: navilag-tilt 2.4s var(--ease-in-out) infinite alternate;
+}
+.navilag-boot__pin {
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--accent);
+  animation: navilag-drop 1.2s var(--ease-out) infinite;
+}
+@keyframes navilag-tilt {
+  from {
+    transform: rotateX(0deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(55deg) rotateZ(-18deg);
+  }
+}
+@keyframes navilag-drop {
+  0% {
+    transform: translateY(-24px) rotate(-45deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(0) rotate(-45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) rotate(-45deg);
+    opacity: 1;
+  }
 }
 
-.navilag-marker,
-.navilag-user-marker {
-  display: block;
-  pointer-events: auto;
-  transition: transform 200ms var(--ease-out);
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+/* First-run gesture hint */
+.navilag-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: navilag-hint-in 400ms var(--ease-out);
+}
+.navilag-hint__hand {
+  display: inline-block;
+  animation: navilag-hand 1.4s ease-in-out infinite;
+}
+@keyframes navilag-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+@keyframes navilag-hand {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
-.navilag-marker:hover {
-  transform: scale(1.15);
-}
-
-.navilag-marker.is-active {
-  z-index: 1000;
+@media (prefers-reduced-motion: reduce) {
+  .navilag-pin__pulse,
+  .navilag-me__pulse,
+  .navilag-boot__plate,
+  .navilag-boot__pin,
+  .navilag-hint__hand {
+    animation: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------------
@@ -289,4 +490,392 @@ input:-webkit-autofill:active {
 
 .navilag-float {
   animation: navilag-float 3.5s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------------
+ * Hero3D — CSS-only miniature campus
+ * --------------------------------------------------------------------- */
+.hero3d {
+  height: 520px;
+  perspective: 1500px;
+  perspective-origin: 50% 30%;
+}
+.hero3d__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+.hero3d__plate {
+  position: relative;
+  width: 560px;
+  height: 440px;
+  transform-style: preserve-3d;
+  transform: rotateX(56deg) rotateZ(-28deg);
+}
+.hero3d__fit {
+  transform-style: preserve-3d;
+}
+@media (max-width: 640px) {
+  .hero3d {
+    height: 340px;
+  }
+  .hero3d__fit {
+    transform: scale(0.6);
+  }
+}
+.hero3d__ground {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  border: 1px solid #2a2f40;
+  background:
+    linear-gradient(to right, rgba(59, 158, 255, 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(to bottom, rgba(59, 158, 255, 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(120% 90% at 30% 30%, #161b29, #0d1018);
+  box-shadow:
+    0 0 0 1px rgba(59, 158, 255, 0.06),
+    0 40px 80px rgba(0, 0, 0, 0.6);
+}
+.hero3d__lagoon {
+  position: absolute;
+  right: -1px;
+  top: -1px;
+  width: 170px;
+  height: 200px;
+  border-top-right-radius: 28px;
+  border-bottom-left-radius: 140px 160px;
+  background: linear-gradient(200deg, rgba(34, 211, 238, 0.35), rgba(59, 158, 255, 0.08));
+  box-shadow: inset 0 0 40px rgba(34, 211, 238, 0.25);
+}
+.hero3d__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hero3d__road {
+  fill: none;
+  stroke: #262c3d;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.hero3d__route-glow {
+  fill: none;
+  stroke: rgba(59, 158, 255, 0.35);
+  stroke-width: 14;
+  stroke-linecap: round;
+  filter: blur(6px);
+}
+.hero3d__route {
+  fill: none;
+  stroke: #3b9eff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 700;
+  stroke-dashoffset: 0;
+}
+.hero3d__route.is-drawing {
+  animation: hero3d-draw 2.4s var(--ease-out) 0.6s both;
+}
+.hero3d__walker {
+  fill: #fff;
+  stroke: #3b9eff;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px #3b9eff);
+}
+@keyframes hero3d-draw {
+  from {
+    stroke-dashoffset: 700;
+  }
+}
+
+.hero3d__bldg {
+  position: absolute;
+  transform-style: preserve-3d;
+  animation: hero3d-rise 900ms var(--ease-out) both;
+}
+@keyframes hero3d-rise {
+  from {
+    transform: scaleZ(0.01);
+  }
+}
+.hero3d__face {
+  position: absolute;
+}
+.hero3d__face--top {
+  inset: 0;
+  transform: translateZ(var(--h));
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.35), transparent 60%),
+    color-mix(in srgb, var(--c) 70%, #ffffff 10%);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.hero3d__face--south,
+.hero3d__face--north {
+  left: 0;
+  width: 100%;
+  height: var(--h);
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0 3px, transparent 3px 12px),
+    color-mix(in srgb, var(--c) 42%, #0a0a0c);
+}
+.hero3d__face--south {
+  top: 100%;
+  transform-origin: top;
+  transform: rotateX(90deg);
+}
+.hero3d__face--north {
+  bottom: 100%;
+  transform-origin: bottom;
+  transform: rotateX(-90deg);
+}
+.hero3d__face--east,
+.hero3d__face--west {
+  top: 0;
+  width: var(--h);
+  height: 100%;
+  background: color-mix(in srgb, var(--c) 28%, #0a0a0c);
+}
+.hero3d__face--east {
+  left: 100%;
+  transform-origin: left;
+  transform: rotateY(-90deg);
+}
+.hero3d__face--west {
+  right: 100%;
+  transform-origin: right;
+  transform: rotateY(90deg);
+}
+.hero3d__tag {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  white-space: nowrap;
+  transform-origin: bottom center;
+  transform: translateX(-50%) translateZ(calc(var(--h) + 6px)) rotateX(-90deg) rotateY(-28deg);
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f4f4f5;
+  background: rgba(10, 10, 12, 0.85);
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+.hero3d__pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.hero3d__pin-stand {
+  position: absolute;
+  left: -20px;
+  bottom: 0;
+  width: 40px;
+  height: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform-origin: bottom center;
+  transform: rotateX(-90deg) rotateY(-28deg);
+  animation: hero3d-bob 2.6s ease-in-out infinite;
+}
+.hero3d__pin-head {
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--c);
+  border: 3px solid #0a0a0c;
+  box-shadow: 0 0 18px var(--c);
+}
+.hero3d__pin.is-big .hero3d__pin-head {
+  width: 34px;
+  height: 34px;
+}
+.hero3d__pin-stem {
+  width: 2px;
+  height: 22px;
+  background: linear-gradient(var(--c), transparent);
+}
+.hero3d__pin-label {
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0a0a0c;
+  background: var(--c);
+  white-space: nowrap;
+}
+.hero3d__pin-ring {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  border: 2px solid var(--c);
+  animation: hero3d-ring 2s ease-out infinite;
+}
+@keyframes hero3d-bob {
+  0%,
+  100% {
+    transform: rotateX(-90deg) rotateY(-28deg) translateY(0);
+  }
+  50% {
+    transform: rotateX(-90deg) rotateY(-28deg) translateY(-8px);
+  }
+}
+@keyframes hero3d-ring {
+  from {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.hero3d__shadow {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: 6%;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(59, 158, 255, 0.22), transparent);
+  filter: blur(10px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero3d__bldg,
+  .hero3d__pin-stand,
+  .hero3d__pin-ring,
+  .hero3d__route.is-drawing {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * ScrollStack visuals
+ * --------------------------------------------------------------------- */
+.stack-typing {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--accent);
+  width: 4.2ch;
+  animation:
+    stack-type 0.9s steps(4) 0.2s both,
+    stack-caret 0.8s step-end infinite;
+}
+@keyframes stack-type {
+  from {
+    width: 0;
+  }
+}
+@keyframes stack-caret {
+  50% {
+    border-color: transparent;
+  }
+}
+.stack-row {
+  animation: stack-row-in 0.4s var(--ease-out) both;
+}
+.stack-row:first-of-type {
+  background: var(--bg-hover);
+}
+@keyframes stack-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.stack-tilt {
+  perspective: 900px;
+  width: 220px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+}
+.stack-tilt__plate {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  border-radius: 18px;
+  transform-style: preserve-3d;
+  background:
+    linear-gradient(to right, rgba(167, 139, 250, 0.15) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.15) 1px, transparent 1px) 0 0 / 18px 18px,
+    #121522;
+  border: 1px solid #2a2f40;
+  animation: stack-tilt 6s var(--ease-in-out) infinite alternate;
+}
+@keyframes stack-tilt {
+  from {
+    transform: rotateX(0deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(58deg) rotateZ(-40deg);
+  }
+}
+.stack-walk {
+  stroke-dasharray: 320;
+  animation: stack-walk 2.4s var(--ease-out) infinite;
+}
+@keyframes stack-walk {
+  from {
+    stroke-dashoffset: 320;
+  }
+  70%,
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.stack-badge {
+  animation: stack-badge 2.8s ease-in-out infinite;
+  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+}
+@keyframes stack-badge {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-4deg);
+    box-shadow: 0 10px 30px -10px rgba(251, 191, 36, 0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-typing,
+  .stack-row,
+  .stack-tilt__plate,
+  .stack-walk,
+  .stack-badge {
+    animation: none !important;
+  }
+}
+
+/* Marquee */
+.navilag-marquee {
+  display: flex;
+  width: max-content;
+  animation: navilag-marquee 28s linear infinite;
+}
+@keyframes navilag-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navilag-marquee {
+    animation: none;
+  }
 }

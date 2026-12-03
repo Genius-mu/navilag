@@ -1,19 +1,16 @@
 "use client";
 
 /**
- * NaviLag — Map controls
+ * NaviLag — Map controls (3D map)
  *
- * Floating control stack on the right edge of the map. Replaces
- * Leaflet's default zoom control with a styled version, and adds:
- *   - Recenter (fly back to campus center)
- *   - Locate me (request GPS, fly to user position)
+ * Floating stack on the right edge:
+ *   zoom · 2D/3D · compass · basemap · locate · recenter · follow
  *
- * Must be rendered as a CHILD of <MapContainer> so it can grab the
- * Leaflet map instance via useMap().
+ * Stateless about the camera — CampusMap passes pitch/bearing in and
+ * imperative actions down.
  */
 
 import { useEffect, useState } from "react";
-import { useMap } from "react-leaflet";
 import {
   Plus,
   Minus,
@@ -21,116 +18,147 @@ import {
   LocateFixed,
   Crosshair,
   Loader2,
+  Layers,
+  Navigation2,
 } from "lucide-react";
 
-import { CAMPUS_CENTER, CAMPUS_DEFAULT_ZOOM } from "@/lib/data/locations";
 import { useGeolocation } from "@/lib/hooks/useGeolocation";
 import { useMapStore } from "@/lib/store/useMapStore";
+import type { LatLng } from "@/lib/data/types";
+import type { BasemapId } from "@/lib/map/layers";
 
-// ---------------------------------------------------------------------------
-// Main component
-// ---------------------------------------------------------------------------
+type Actions = {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  toggle3D: () => void;
+  resetNorth: () => void;
+  recenter: () => void;
+  flyTo: (p: LatLng) => void;
+  startFollow: () => void;
+  stopFollow: () => void;
+};
 
-export default function MapControls() {
-  const map = useMap();
+export default function MapControls({
+  pitch,
+  bearing,
+  basemap,
+  following,
+  canFollow,
+  onBasemap,
+  actions,
+}: {
+  pitch: number;
+  bearing: number;
+  basemap: BasemapId;
+  following: boolean;
+  canFollow: boolean;
+  onBasemap: (b: BasemapId) => void;
+  actions: Actions;
+}) {
   const userPosition = useMapStore((s) => s.userPosition);
   const geo = useGeolocation();
   const [pendingLocate, setPendingLocate] = useState(false);
 
-  // ---- Zoom in/out ---------------------------------------------------
-  const handleZoomIn = () => {
-    map.zoomIn(1, { animate: true });
-  };
-  const handleZoomOut = () => {
-    map.zoomOut(1, { animate: true });
-  };
+  const is3D = pitch > 10;
+  const rotated = Math.abs(bearing) > 1;
 
-  // ---- Recenter to campus -------------------------------------------
-  const handleRecenter = () => {
-    map.flyTo([CAMPUS_CENTER.lat, CAMPUS_CENTER.lng], CAMPUS_DEFAULT_ZOOM, {
-      duration: 0.7,
-      easeLinearity: 0.25,
-    });
-  };
-
-  // ---- Locate me ----------------------------------------------------
   const handleLocate = () => {
-    if (userPosition) {
-      // Already have a fix — fly there immediately
-      map.flyTo([userPosition.lat, userPosition.lng], 18, {
-        duration: 0.7,
-        easeLinearity: 0.25,
-      });
-      return;
-    }
-
-    // No fix yet — request one and remember we should fly to it
-    // when it arrives.
+    if (userPosition) return actions.flyTo(userPosition);
     setPendingLocate(true);
     geo.request();
   };
 
-  // When the position arrives after a locate request, fly there
   useEffect(() => {
     if (pendingLocate && geo.position) {
-      map.flyTo([geo.position.lat, geo.position.lng], 18, {
-        duration: 0.7,
-        easeLinearity: 0.25,
-      });
+      actions.flyTo(geo.position);
       setPendingLocate(false);
     }
-  }, [pendingLocate, geo.position, map]);
+  }, [pendingLocate, geo.position, actions]);
 
-  // Cancel pending locate on permission denial / error
   useEffect(() => {
-    if (geo.error || geo.permission === "denied") {
-      setPendingLocate(false);
-    }
+    if (geo.error || geo.permission === "denied") setPendingLocate(false);
   }, [geo.error, geo.permission]);
 
-  // ---- Render -------------------------------------------------------
   return (
-    <div className="pointer-events-none absolute right-3 top-1/2 z-[1000] -translate-y-1/2 md:right-5">
+    <div className="pointer-events-none absolute right-3 top-1/2 z-[25] -translate-y-1/2 md:right-5">
       <div className="pointer-events-auto flex flex-col gap-2">
-        {/* Zoom group */}
-        <div className="flex flex-col overflow-hidden rounded-lg border border-border-default bg-bg-overlay/90 shadow-lg backdrop-blur-md">
-          <ControlButton onClick={handleZoomIn} ariaLabel="Zoom in">
+        <Group>
+          <Btn onClick={actions.zoomIn} label="Zoom in">
             <Plus className="h-4 w-4" />
-          </ControlButton>
-          <div className="h-px bg-border-subtle" />
-          <ControlButton onClick={handleZoomOut} ariaLabel="Zoom out">
+          </Btn>
+          <Divider />
+          <Btn onClick={actions.zoomOut} label="Zoom out">
             <Minus className="h-4 w-4" />
-          </ControlButton>
-        </div>
+          </Btn>
+        </Group>
 
-        {/* Locate group */}
-        <div className="flex flex-col overflow-hidden rounded-lg border border-border-default bg-bg-overlay/90 shadow-lg backdrop-blur-md">
-          <ControlButton
+        <Group>
+          <Btn onClick={actions.toggle3D} label={is3D ? "Flatten to 2D" : "Tilt to 3D"} active={is3D}>
+            <span className="font-display text-[11px] font-bold tracking-tight">
+              {is3D ? "3D" : "2D"}
+            </span>
+          </Btn>
+          <Divider />
+          <Btn onClick={actions.resetNorth} label="Point north" active={rotated}>
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5 transition-transform duration-150"
+              style={{ transform: `rotate(${-bearing}deg)` }}
+              aria-hidden
+            >
+              <path d="M12 3 L15.5 12 H8.5 Z" fill="#f87171" />
+              <path d="M12 21 L8.5 12 H15.5 Z" fill="currentColor" opacity="0.55" />
+            </svg>
+          </Btn>
+          <Divider />
+          <Btn
+            onClick={() => onBasemap(basemap === "dark" ? "satellite" : "dark")}
+            label={basemap === "dark" ? "Satellite view" : "Map view"}
+            active={basemap === "satellite"}
+          >
+            <Layers className="h-4 w-4" />
+          </Btn>
+        </Group>
+
+        <Group>
+          <Btn
             onClick={handleLocate}
-            ariaLabel={userPosition ? "Re-center on me" : "Locate me"}
-            highlight={!!userPosition}
+            label={userPosition ? "Go to my location" : "Find me"}
+            active={!!userPosition}
             disabled={geo.permission === "unsupported"}
           >
             {geo.isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin text-accent" />
             ) : userPosition ? (
-              <LocateFixed
-                className="h-4 w-4"
-                style={{ color: "var(--accent)" }}
-              />
+              <LocateFixed className="h-4 w-4" />
             ) : (
               <Locate className="h-4 w-4" />
             )}
-          </ControlButton>
-          <div className="h-px bg-border-subtle" />
-          <ControlButton onClick={handleRecenter} ariaLabel="Recenter map">
+          </Btn>
+          <Divider />
+          <Btn onClick={actions.recenter} label="Whole campus">
             <Crosshair className="h-4 w-4" />
-          </ControlButton>
-        </div>
+          </Btn>
+        </Group>
 
-        {/* Subtle error indicator — only shown when geolocation fails */}
+        {canFollow && (
+          <button
+            type="button"
+            onClick={following ? actions.stopFollow : actions.startFollow}
+            aria-label={following ? "Stop following" : "Start walking mode"}
+            title={following ? "Stop following" : "Walking mode"}
+            className={`grid h-12 w-12 place-items-center self-center rounded-full shadow-lg transition-all ${
+              following
+                ? "bg-accent text-accent-fg ring-4 ring-accent/30"
+                : "border border-accent/50 bg-bg-overlay/95 text-accent backdrop-blur-md hover:bg-bg-hover"
+            }`}
+          >
+            <Navigation2 className={`h-5 w-5 ${following ? "fill-current" : ""}`} />
+          </button>
+        )}
+
         {geo.error && (
-          <div className="max-w-[180px] rounded-md border border-danger/40 bg-bg-overlay/95 px-2.5 py-1.5 text-[10px] leading-snug text-danger shadow-md backdrop-blur-md">
+          <div className="max-w-[170px] rounded-md border border-danger/40 bg-bg-overlay/95 px-2.5 py-1.5 text-[10px] leading-snug text-danger shadow-md backdrop-blur-md">
             {geo.error.message}
           </div>
         )}
@@ -139,38 +167,41 @@ export default function MapControls() {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Reusable button
-// ---------------------------------------------------------------------------
+function Group({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col overflow-hidden rounded-xl border border-border-default bg-bg-overlay/90 shadow-lg backdrop-blur-md">
+      {children}
+    </div>
+  );
+}
 
-function ControlButton({
+function Divider() {
+  return <div className="h-px bg-border-subtle" />;
+}
+
+function Btn({
   onClick,
-  ariaLabel,
+  label,
   children,
-  highlight = false,
+  active = false,
   disabled = false,
 }: {
   onClick: () => void;
-  ariaLabel: string;
+  label: string;
   children: React.ReactNode;
-  highlight?: boolean;
+  active?: boolean;
   disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={ariaLabel}
-      title={ariaLabel}
+      aria-label={label}
+      title={label}
       disabled={disabled}
-      className={`
-        grid h-10 w-10 place-items-center transition-colors
-        ${
-          highlight
-            ? "text-accent hover:bg-bg-hover"
-            : "text-text-primary hover:bg-bg-hover disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:bg-transparent"
-        }
-      `}
+      className={`grid h-10 w-10 place-items-center transition-colors hover:bg-bg-hover disabled:cursor-not-allowed disabled:text-text-disabled ${
+        active ? "text-accent" : "text-text-primary"
+      }`}
     >
       {children}
     </button>
