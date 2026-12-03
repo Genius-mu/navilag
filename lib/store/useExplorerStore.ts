@@ -19,6 +19,8 @@ import { LOCATIONS, getLocationById } from "@/lib/data/locations";
 import type { CategoryId } from "@/lib/data/types";
 
 export const XP_PER_PLACE = 50;
+/** Directions from your location a signed-out visitor gets before sign-in. */
+export const FREE_ROUTES = 2;
 export const XP_PER_STREAK_DAY = 10;
 
 type ExplorerState = {
@@ -32,6 +34,8 @@ type ExplorerState = {
   seenTiltHint: boolean;
   /** First-run walkthrough finished or skipped */
   seenWalkthrough: boolean;
+  /** Free directions used while signed out (see FREE_ROUTES) */
+  freeRoutesUsed: number;
   /** Walkthrough currently showing (not persisted) */
   walkthroughOpen: boolean;
   /** Most recent unlock, for the toast. Not persisted. */
@@ -41,6 +45,7 @@ type ExplorerState = {
   touchStreak: () => void;
   markTiltHintSeen: () => void;
   openWalkthrough: () => void;
+  spendFreeRoute: () => void;
   closeWalkthrough: () => void;
   dismissUnlock: () => void;
   reset: () => void;
@@ -68,6 +73,7 @@ export const useExplorerStore = create<ExplorerState>()(
       seenTiltHint: false,
       seenWalkthrough: false,
       walkthroughOpen: false,
+      freeRoutesUsed: 0,
       lastUnlock: null,
 
       checkIn: (locationId) => {
@@ -94,6 +100,7 @@ export const useExplorerStore = create<ExplorerState>()(
 
       markTiltHintSeen: () => set({ seenTiltHint: true }),
       openWalkthrough: () => set({ walkthroughOpen: true }),
+      spendFreeRoute: () => set((s) => ({ freeRoutesUsed: s.freeRoutesUsed + 1 })),
       closeWalkthrough: () => set({ walkthroughOpen: false, seenWalkthrough: true }),
       dismissUnlock: () => set({ lastUnlock: null }),
       reset: () => set({ visited: {}, streak: 0, bestStreak: 0, lastActiveDay: null }),
@@ -110,6 +117,7 @@ export const useExplorerStore = create<ExplorerState>()(
         lastActiveDay: s.lastActiveDay,
         seenTiltHint: s.seenTiltHint,
         seenWalkthrough: s.seenWalkthrough,
+        freeRoutesUsed: s.freeRoutesUsed,
       }),
     },
   ),
