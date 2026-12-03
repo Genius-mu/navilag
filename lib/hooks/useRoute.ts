@@ -1,28 +1,30 @@
 "use client";
 
 /**
- * NaviLag — Route hook (OSRM walking directions)
+ * NaviLag — Route hook (walking directions)
  *
- * Fetches a walking route between two LatLng points and stores it
- * in the global map store, where <RouteLine> reads it and draws
- * the polyline on the map.
+ * Accuracy matters more than anything else here, so routing runs in tiers:
  *
- * Uses the free public OSRM demo server. For a real campus deployment
- * you'd self-host or switch providers — but it's rate-limited to ~1 req/s
- * which is plenty for one user clicking Directions.
+ *   1. FOSSGIS "routed-foot" (OSRM with the FOOT profile) — knows campus
+ *      footpaths, walkways and shortcuts from OpenStreetMap.
+ *   2. The OSRM demo server — NOTE it only ever serves the CAR profile,
+ *      whatever the URL says. Kept as a fallback because a road route is
+ *      better than nothing, but it's flagged as such in the UI.
+ *   3. A straight line, clearly labelled, so the app never dead-ends.
  *
- * OSRM quirks worth knowing about:
- *   - Coordinates are passed as lng,lat (NOT lat,lng — easy to swap)
- *   - The geometry is encoded as a polyline by default; we ask for
- *     GeoJSON instead to skip the decoding step.
- *   - "Walking" profile is at /route/v1/foot/...
- *   - Now requests steps=true and flattens legs[].steps into our
- *     RouteStep[] shape for turn-by-turn UI.
+ * Walking time is computed from distance at a campus pace rather than
+ * trusting the server (the car fallback would say 1 min for 900 m).
+ *
+ * Off campus? If you're more than ~2.5 km from UNILAG, we route from
+ * the Main Gate instead of from your house — that's what freshers
+ * planning their first day actually want.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMapStore } from "@/lib/store/useMapStore";
-import type { LatLng, Route } from "@/lib/data/types";
+import { CAMPUS_CENTER, getLocationById } from "@/lib/data/locations";
+import { estimateWalkingSeconds, haversineDistance } from "@/lib/utils/distance";
+import type { LatLng, Route, RouteStep } from "@/lib/data/types";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -37,104 +39,183 @@ export type UseRouteReturn = {
   route: Route | null;
   isLoading: boolean;
   error: RouteError | null;
-  /** Fetch a route from `from` to `to`. Updates the store on success. */
-  fetchRoute: (
-    from: LatLng,
-    to: LatLng,
-    destinationId?: string,
-  ) => Promise<void>;
-  /** Clear the route from store and local state. */
+  fetchRoute: (from: LatLng, to: LatLng, destinationId?: string) => Promise<void>;
   clearRoute: () => void;
 };
 
 // ---------------------------------------------------------------------------
-// OSRM endpoint
+// Engines
 // ---------------------------------------------------------------------------
 
-const OSRM_BASE = "https://router.project-osrm.org";
+const ENGINES: Array<{ id: "foot" | "road"; base: string }> = [
+  { id: "foot", base: "https://routing.openstreetmap.de/routed-foot/route/v1/foot" },
+  { id: "road", base: "https://router.project-osrm.org/route/v1/foot" },
+];
 
-/**
- * Build the OSRM URL for a walking route between two points.
- * OSRM expects coords as `lng,lat;lng,lat`.
- */
-function buildOsrmUrl(from: LatLng, to: LatLng): string {
+const OFF_CAMPUS_METRES = 2500;
+const ENGINE_TIMEOUT_MS = 8000;
+
+function buildUrl(base: string, from: LatLng, to: LatLng): string {
   const coords = `${from.lng},${from.lat};${to.lng},${to.lat}`;
   const params = new URLSearchParams({
-    overview: "full", // include the full geometry, not simplified
-    geometries: "geojson", // return geometry as GeoJSON, easier to consume
-    steps: "true", // request turn-by-turn maneuvers
+    overview: "full",
+    geometries: "geojson",
+    steps: "true",
   });
-  return `${OSRM_BASE}/route/v1/foot/${coords}?${params.toString()}`;
+  return `${base}/${coords}?${params.toString()}`;
 }
-
-// ---------------------------------------------------------------------------
-// OSRM response shape (only the fields we touch)
-// ---------------------------------------------------------------------------
 
 type OsrmStep = {
   distance: number;
   duration: number;
-  maneuver: {
-    location: [number, number]; // [lng, lat]
-    type?: string;
-    modifier?: string;
-  };
+  maneuver: { location: [number, number]; type?: string; modifier?: string };
   name?: string;
-};
-
-type OsrmLeg = {
-  steps: OsrmStep[];
 };
 
 type OsrmResponse = {
   code: string;
   routes: Array<{
-    distance: number; // meters
-    duration: number; // seconds
-    geometry: {
-      type: "LineString";
-      coordinates: [number, number][]; // [lng, lat] pairs
-    };
-    legs: OsrmLeg[];
+    distance: number;
+    duration: number;
+    geometry: { type: "LineString"; coordinates: [number, number][] };
+    legs: Array<{ steps: OsrmStep[] }>;
   }>;
   message?: string;
 };
 
-// Pretty-print a turn-by-turn maneuver. OSRM ships raw maneuver types
-// like "turn"/"depart"/"arrive" plus modifiers like "left"/"right". We
-// stitch them into a single human-readable string.
-function formatManeuver(step: OsrmStep): string {
+// ---------------------------------------------------------------------------
+// Instructions — short, human, no "onto the path" filler
+// ---------------------------------------------------------------------------
+
+function formatManeuver(step: OsrmStep, destinationName?: string): string {
   const type = step.maneuver.type ?? "continue";
-  const modifier = step.maneuver.modifier;
-  const street = step.name && step.name.trim() ? step.name : "the path";
+  const mod = step.maneuver.modifier;
+  const named = step.name && step.name.trim() ? step.name.trim() : null;
+  const onto = named ? ` onto ${named}` : "";
+  const dir = (m?: string) =>
+    !m || m === "straight" ? "straight" : m.replace("slight ", "slightly ").replace("sharp ", "sharp ");
 
   switch (type) {
     case "depart":
-      return `Head out along ${street}`;
+      return named ? `Start on ${named}` : "Start walking";
     case "arrive":
-      return "Arrive at your destination";
+      return destinationName ? `Arrive at ${destinationName}` : "You've arrived";
     case "turn":
-      return `Turn ${modifier ?? ""} onto ${street}`.replace(/\s+/g, " ");
-    case "new name":
-      return `Continue onto ${street}`;
-    case "merge":
-      return `Merge ${modifier ?? ""} onto ${street}`.replace(/\s+/g, " ");
+    case "end of road":
+      return mod === "uturn" ? "Turn around" : `Turn ${dir(mod)}${onto}`;
+    case "fork":
+      return `Keep ${mod?.includes("left") ? "left" : mod?.includes("right") ? "right" : "straight"} at the fork${onto}`;
     case "roundabout":
     case "rotary":
-      return `Take the roundabout onto ${street}`;
-    case "fork":
-      return `Keep ${modifier ?? "ahead"} at the fork`;
-    case "end of road":
-      return `At the end of the road, turn ${modifier ?? ""}`.trim();
+      return `At the roundabout, exit${onto || " ahead"}`;
+    case "new name":
     case "continue":
-      return `Continue ${modifier ?? "straight"} on ${street}`.replace(
-        /\s+/g,
-        " ",
-      );
     default:
-      return `Continue on ${street}`;
+      return mod && mod !== "straight" ? `Bear ${dir(mod)}${onto}` : `Continue straight${onto}`;
   }
 }
+
+/** Merge tiny consecutive "continue" steps — OSRM is chatty on campuses. */
+function tidySteps(steps: RouteStep[]): RouteStep[] {
+  const out: RouteStep[] = [];
+  for (const s of steps) {
+    const prev = out[out.length - 1];
+    if (prev && s.instruction.startsWith("Continue") && prev.instruction.startsWith("Continue")) {
+      prev.distanceMeters += s.distanceMeters;
+      prev.durationSeconds += s.durationSeconds;
+      continue;
+    }
+    if (s.distanceMeters < 8 && s.instruction.startsWith("Continue") && out.length > 0) {
+      out[out.length - 1].distanceMeters += s.distanceMeters;
+      continue;
+    }
+    out.push({ ...s });
+  }
+  return out;
+}
+
+async function fetchWithTimeout(url: string, signal: AbortSignal): Promise<Response> {
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), ENGINE_TIMEOUT_MS);
+  const onAbort = () => timeout.abort();
+  signal.addEventListener("abort", onAbort);
+  try {
+    return await fetch(url, { signal: timeout.signal });
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", onAbort);
+  }
+}
+
+async function routeWith(
+  engine: (typeof ENGINES)[number],
+  from: LatLng,
+  to: LatLng,
+  signal: AbortSignal,
+  destinationName?: string,
+): Promise<Route> {
+  const res = await fetchWithTimeout(buildUrl(engine.base, from, to), signal);
+  if (res.status === 429) throw { code: "rate-limited", message: "Too many requests — try again in a moment." };
+  if (!res.ok) throw { code: "network", message: `Routing server returned ${res.status}.` };
+
+  const data: OsrmResponse = await res.json();
+  if (data.code !== "Ok" || data.routes.length === 0) {
+    throw { code: "no-route", message: data.message ?? "No walking route found." };
+  }
+
+  const first = data.routes[0];
+  const geometry: LatLng[] = first.geometry.coordinates.map(([lng, lat]) => ({ lat, lng }));
+
+  const steps = tidySteps(
+    first.legs.flatMap((leg) =>
+      leg.steps.map((step) => {
+        const [lng, lat] = step.maneuver.location;
+        return {
+          instruction: formatManeuver(step, destinationName),
+          distanceMeters: step.distance,
+          durationSeconds: estimateWalkingSeconds(step.distance),
+          coords: { lat, lng },
+        };
+      }),
+    ),
+  );
+
+  // Include the "last metres" from where the path network ends to the door.
+  const tail = haversineDistance(geometry[geometry.length - 1], to);
+  const distance = first.distance + tail;
+
+  return {
+    geometry,
+    distanceMeters: distance,
+    durationSeconds: estimateWalkingSeconds(distance),
+    steps,
+    source: engine.id,
+  };
+}
+
+function straightLine(from: LatLng, to: LatLng, destinationName?: string): Route {
+  const d = haversineDistance(from, to);
+  return {
+    geometry: [from, to],
+    distanceMeters: d,
+    durationSeconds: estimateWalkingSeconds(d * 1.3), // paths are never straight
+    steps: [
+      {
+        instruction: "Head toward the pin (approximate)",
+        distanceMeters: d,
+        durationSeconds: estimateWalkingSeconds(d),
+        coords: from,
+      },
+      { instruction: destinationName ? `Arrive at ${destinationName}` : "Arrive", distanceMeters: 0, durationSeconds: 0, coords: to },
+    ],
+    source: "straight",
+  };
+}
+
+// Small in-memory cache: same trip twice shouldn't hit the network.
+const cache = new Map<string, Route>();
+const key = (a: LatLng, b: LatLng) =>
+  [a.lat, a.lng, b.lat, b.lng].map((n) => n.toFixed(5)).join(",");
 
 // ---------------------------------------------------------------------------
 // Hook
@@ -147,116 +228,73 @@ export function useRoute(): UseRouteReturn {
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<RouteError | null>(null);
-
-  // AbortController so a new request cancels a pending one
   const controllerRef = useRef<AbortController | null>(null);
 
   const fetchRoute = useCallback(
-    async (from: LatLng, to: LatLng, destinationId?: string) => {
-      // Cancel any in-flight request
-      if (controllerRef.current) controllerRef.current.abort();
-      controllerRef.current = new AbortController();
+    async (rawFrom: LatLng, to: LatLng, destinationId?: string) => {
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
 
       setIsLoading(true);
       setError(null);
 
+      // Off campus → start at the Main Gate.
+      let from = rawFrom;
+      let originLabel: string | null = null;
+      if (haversineDistance(rawFrom, CAMPUS_CENTER) > OFF_CAMPUS_METRES) {
+        const gate = getLocationById("main-gate");
+        if (gate) {
+          from = gate.coords;
+          originLabel = "Main Gate";
+        }
+      }
+
+      const destinationName = destinationId ? getLocationById(destinationId)?.name : undefined;
+      const k = key(from, to);
+
       try {
-        const res = await fetch(buildOsrmUrl(from, to), {
-          signal: controllerRef.current.signal,
-        });
+        let route = cache.get(k) ?? null;
+        let lastError: RouteError | null = null;
 
-        if (res.status === 429) {
-          throw {
-            code: "rate-limited",
-            message: "Too many requests — wait a moment and try again.",
-          };
-        }
-        if (!res.ok) {
-          throw {
-            code: "network",
-            message: `Routing server returned ${res.status}.`,
-          };
-        }
-
-        const data: OsrmResponse = await res.json();
-
-        if (data.code !== "Ok" || data.routes.length === 0) {
-          throw {
-            code: "no-route",
-            message:
-              data.message ?? "No walking route found between these points.",
-          };
+        for (const engine of route ? [] : ENGINES) {
+          try {
+            route = await routeWith(engine, from, to, controller.signal, destinationName);
+            break;
+          } catch (err) {
+            if (controller.signal.aborted) return;
+            lastError =
+              typeof err === "object" && err !== null && "code" in err
+                ? (err as RouteError)
+                : { code: "network", message: "Couldn't reach the routing service." };
+          }
         }
 
-        const first = data.routes[0];
-
-        // Convert OSRM's [lng, lat] tuples to our { lat, lng } shape
-        const geometry: LatLng[] = first.geometry.coordinates.map(
-          ([lng, lat]) => ({ lat, lng }),
-        );
-
-        // Flatten OSRM legs → our flat steps list. For point-to-point
-        // routes there's only one leg, but legs[] is the generic shape.
-        const steps = first.legs.flatMap((leg) =>
-          leg.steps.map((step) => {
-            const [lng, lat] = step.maneuver.location;
-            return {
-              instruction: formatManeuver(step),
-              distanceMeters: step.distance,
-              durationSeconds: step.duration,
-              coords: { lat, lng },
-            };
-          }),
-        );
-
-        const route: Route = {
-          geometry,
-          distanceMeters: first.distance,
-          durationSeconds: first.duration,
-          steps,
-        };
-
-        setRoute(route, destinationId ?? null);
-      } catch (err: unknown) {
-        // AbortError is expected when a newer request supersedes this one
-        if (err instanceof DOMException && err.name === "AbortError") return;
-
-        // Errors thrown from our checks are already-typed RouteError objects
-        if (typeof err === "object" && err !== null && "code" in err) {
-          setError(err as RouteError);
-        } else {
-          setError({
-            code: "network",
-            message:
-              "Couldn't reach the routing service. Check your connection.",
-          });
+        if (!route) {
+          // Every engine failed. If they were reachable but found nothing,
+          // or we're offline, still show a direction to walk in.
+          route = straightLine(from, to, destinationName);
+          if (lastError?.code === "rate-limited") setError(lastError);
         }
+
+        if (route.source !== "straight") cache.set(k, route);
+        if (controller.signal.aborted) return;
+        setRoute(route, destinationId ?? null, from, originLabel);
       } finally {
-        setIsLoading(false);
+        if (controllerRef.current === controller) setIsLoading(false);
       }
     },
     [setRoute],
   );
 
   const clearRoute = useCallback(() => {
-    if (controllerRef.current) controllerRef.current.abort();
+    controllerRef.current?.abort();
     clearStoreRoute();
     setError(null);
     setIsLoading(false);
   }, [clearStoreRoute]);
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (controllerRef.current) controllerRef.current.abort();
-    };
-  }, []);
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
-  return {
-    route: storeRoute,
-    isLoading,
-    error,
-    fetchRoute,
-    clearRoute,
-  };
+  return { route: storeRoute, isLoading, error, fetchRoute, clearRoute };
 }

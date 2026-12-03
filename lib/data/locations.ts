@@ -20,8 +20,9 @@
  */
 
 import type { Location } from "./types";
+import { COORD_OVERRIDES } from "./coordOverrides";
 
-export const LOCATIONS: Location[] = [
+const RAW_LOCATIONS: Location[] = [
   // -------------------------------------------------------------------
   // FACULTIES
   // -------------------------------------------------------------------
@@ -510,6 +511,11 @@ export const LOCATIONS: Location[] = [
     tags: ["photocopy", "printing", "document prep"],
   },
 ];
+
+/** Locations with any calibrated coordinates applied. */
+export const LOCATIONS: Location[] = RAW_LOCATIONS.map((loc) =>
+  COORD_OVERRIDES[loc.id] ? { ...loc, coords: COORD_OVERRIDES[loc.id] } : loc,
+);
 
 // ---------------------------------------------------------------------
 // Helpers — small, pure, used everywhere

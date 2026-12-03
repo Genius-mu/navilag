@@ -10,7 +10,7 @@
  *   - Mobile: full-screen map with a draggable bottom sheet for details
  *
  * The map itself (CampusMap) is loaded client-only via next/dynamic
- * because Leaflet needs window. Search and categories float as overlays
+ * because MapLibre needs window + WebGL. Search and categories float as overlays
  * over the map area.
  */
 
@@ -40,6 +40,7 @@ import SearchBar from "@/components/search/SearchBar";
 import BottomSheet from "@/components/layout/BottomSheet";
 import LocationDetailsPanel from "@/components/map/LocationDetailsPanel";
 import TrackingHUD from "@/components/map/TrackingHUD";
+import ExplorerCard from "@/components/explorer/ExplorerCard";
 
 // Icon resolver for category chips
 import {
@@ -75,7 +76,7 @@ function CategoryIcon({
 }
 
 // ---------------------------------------------------------------------------
-// Dynamic import — Leaflet is client-only
+// Dynamic import — the WebGL map is client-only
 // ---------------------------------------------------------------------------
 
 const CampusMap = dynamic(() => import("@/components/map/CampusMap"), {
@@ -99,6 +100,9 @@ export default function MapPage() {
   // RouteHUD reads these separately for its own render.
   const route = useMapStore((s) => s.route);
   const routeDestinationId = useMapStore((s) => s.routeDestinationId);
+  // Set when the walk starts at a gate because the user is off campus —
+  // live GPS tracking makes no sense then.
+  const routeOriginLabel = useMapStore((s) => s.routeOriginLabel);
 
   const { fetchRoute, isLoading: isRouteLoading } = useRoute();
 
@@ -211,7 +215,7 @@ export default function MapPage() {
 
           {/* GPS tracking — signal quality + drift.
               Sits below RouteHUD on desktop, above it on mobile. */}
-          {route && (
+          {route && !routeOriginLabel && (
             <div className="pointer-events-none absolute inset-x-0 top-[104px] z-30 flex justify-center px-4 md:top-[200px]">
               <TrackingHUD
                 enabled={true}
@@ -275,9 +279,8 @@ function SidebarEmpty() {
             Explore UNILAG
           </h2>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-          Search a place above, or tap a marker on the map to see its details,
-          walking directions, and what&apos;s inside.
+        <p className="mt-2 text-sm text-text-secondary">
+          Search, or tap a pin. Tilt with right-drag.
         </p>
 
         <div className="mt-4 flex items-center gap-1.5 text-[11px] text-text-muted">
@@ -288,6 +291,11 @@ function SidebarEmpty() {
           </kbd>
           <span>to search anytime</span>
         </div>
+      </div>
+
+      {/* Explorer progress */}
+      <div className="border-b border-border-subtle p-4">
+        <ExplorerCard compact />
       </div>
 
       {/* Recently viewed */}
@@ -312,7 +320,7 @@ function SidebarEmpty() {
 
         {recentLocations.length === 0 ? (
           <div className="mt-4 rounded-lg border border-dashed border-border-subtle bg-bg-elevated/40 p-4 text-xs leading-relaxed text-text-muted">
-            Locations you open will appear here for quick access.
+            Places you open show up here.
           </div>
         ) : (
           <ul className="mt-3 space-y-1.5">
@@ -466,6 +474,7 @@ function RouteHUD() {
   const clearRoute = useMapStore((s) => s.clearRoute);
   const compareMode = useMapStore((s) => s.compareMode);
   const exitCompare = useMapStore((s) => s.exitCompare);
+  const originLabel = useMapStore((s) => s.routeOriginLabel);
 
   if (!route) return null;
 
@@ -495,8 +504,17 @@ function RouteHUD() {
             )}
           </span>
           {destination && (
-            <span className="truncate text-[11px] text-text-muted">
-              {isComparing ? "between locations" : `to ${destination.name}`}
+            <span className="max-w-[220px] truncate text-[11px] text-text-muted">
+              {isComparing
+                ? "between locations"
+                : originLabel
+                  ? `${originLabel} → ${destination.name}`
+                  : `to ${destination.name}`}
+            </span>
+          )}
+          {route.source && route.source !== "foot" && (
+            <span className="text-[10px] font-medium text-warning">
+              {route.source === "road" ? "Road route · footpaths unavailable" : "Approximate · router offline"}
             </span>
           )}
         </div>

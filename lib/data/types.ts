@@ -122,8 +122,15 @@ export type Route = {
   distanceMeters: number;
   /** Seconds. Walking time, OSRM's estimate. */
   durationSeconds: number;
-  /** Optional turn-by-turn steps. Phase 2 — keep field reserved. */
+  /** Turn-by-turn steps. */
   steps?: RouteStep[];
+  /**
+   * Which engine produced this route:
+   *   - "foot"     pedestrian graph (footpaths, shortcuts) — the good one
+   *   - "road"     road-only fallback when the foot router is down
+   *   - "straight" no router reachable; a straight line as a last resort
+   */
+  source?: "foot" | "road" | "straight";
 };
 
 export type RouteStep = {

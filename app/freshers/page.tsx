@@ -43,6 +43,7 @@ import ScreeningTrail from "@/components/freshers/ScreeningTrail";
 import CampusSurvivalSpots from "@/components/freshers/CampusSurvivalSpots";
 import FresherChecklist from "@/components/freshers/FresherChecklist";
 import SiteFooter from "@/components/layout/SiteFooter";
+import ExplorerCard from "@/components/explorer/ExplorerCard";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 
@@ -154,6 +155,15 @@ export default function FreshersPage() {
               need to find in your first month. Tap any of them to see them on
               the map. We&apos;ll get you to class.
             </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ============ Campus Explorer — progress + spot of the day ============ */}
+      <section className="relative z-10 px-6 pb-16 md:px-10">
+        <div className="mx-auto max-w-xl">
+          <Reveal>
+            <ExplorerCard />
           </Reveal>
         </div>
       </section>
