@@ -138,6 +138,15 @@ export default function CampusMap() {
         });
         instance.addControl(new ml.AttributionControl({ compact: true }), "bottom-left");
 
+        // The basemap style references a few decorative patterns (e.g.
+        // "wood-pattern") its sprite doesn't ship. Give MapLibre a
+        // transparent 1×1 stand-in so it stops warning in the console.
+        instance.on("styleimagemissing", (e) => {
+          const id = (e as { id?: string } | undefined)?.id;
+          if (!id || !instance || instance.hasImage(id)) return;
+          instance.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+        });
+
         instance.on("style.load", () => {
           if (!instance) return;
           installCampusLayers(instance, basemapRef.current);
