@@ -161,7 +161,7 @@ function StackCard({
 // Visuals — tiny, mostly CSS, no images
 // ---------------------------------------------------------------------------
 
-function SearchVisual() {
+export function SearchVisual() {
   return (
     <div className="w-[300px] rounded-2xl border border-border-default bg-bg-base/80 p-3 shadow-xl backdrop-blur">
       <div className="flex items-center gap-2 rounded-xl border border-accent/50 bg-bg-elevated px-3 py-2.5">
@@ -189,7 +189,7 @@ function SearchVisual() {
   );
 }
 
-function TiltVisual() {
+export function TiltVisual() {
   return (
     <div className="stack-tilt" aria-hidden>
       <div className="stack-tilt__plate">
@@ -216,7 +216,7 @@ function TiltVisual() {
   );
 }
 
-function WalkVisual() {
+export function WalkVisual() {
   return (
     <div className="relative flex flex-col items-center">
       <svg viewBox="0 0 260 160" className="w-[280px]" aria-hidden>
@@ -235,7 +235,7 @@ function WalkVisual() {
   );
 }
 
-function BadgeVisual() {
+export function BadgeVisual() {
   return (
     <div className="grid grid-cols-3 gap-3">
       {["👣", "🎓", "🛏️", "🍛", "📚", "🔥"].map((e, i) => (

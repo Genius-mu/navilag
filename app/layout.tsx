@@ -4,6 +4,7 @@ import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
 import BottomNav from "@/components/layout/BottomNav";
 import ExplorerBoot from "@/components/explorer/ExplorerBoot";
+import Walkthrough from "@/components/onboarding/Walkthrough";
 import { Analytics } from "@vercel/analytics/react";
 
 // Display font — used for the wordmark, headings, large numbers
@@ -69,6 +70,7 @@ export default function RootLayout({
           {children}
           <BottomNav />
           <ExplorerBoot />
+          <Walkthrough />
         </AuthProvider>
         <Analytics />
       </body>

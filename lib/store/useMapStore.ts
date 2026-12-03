@@ -32,6 +32,9 @@ type MapState = {
   setSearchQuery: (query: string) => void;
 
   activeCategory: CategoryId | null;
+  /** Show only saved places on the map (/map?filter=favorites). */
+  favoritesOnly: boolean;
+  setFavoritesOnly: (on: boolean) => void;
   setActiveCategory: (category: CategoryId | null) => void;
 
   userPosition: LatLng | null;
@@ -100,7 +103,9 @@ export const useMapStore = create<MapState>((set, get) => ({
   setSearchQuery: (query) => set({ searchQuery: query }),
 
   activeCategory: null,
-  setActiveCategory: (category) => set({ activeCategory: category }),
+  setActiveCategory: (category) => set({ activeCategory: category, favoritesOnly: false }),
+  favoritesOnly: false,
+  setFavoritesOnly: (on) => set({ favoritesOnly: on, ...(on ? { activeCategory: null } : {}) }),
 
   userPosition: null,
   setUserPosition: (position) => set({ userPosition: position }),

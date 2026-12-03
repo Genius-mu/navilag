@@ -28,6 +28,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useAuthStatus, useUser } from "@/lib/store/useAuthStore";
 import { useIsAdmin } from "@/lib/hooks/useIsAdmin";
+import FeedbackButton from "@/components/feedback/FeedbackButton";
 
 export default function SiteHeader() {
   const status = useAuthStatus();
@@ -72,6 +73,8 @@ export default function SiteHeader() {
         >
           Map
         </Link>
+
+        <FeedbackButton />
 
         {status === "loading" && <AuthSkeleton />}
         {status === "signed-out" && <SignedOutActions />}
@@ -180,8 +183,15 @@ function UserMenu({ email }: { email: string }) {
                 <MenuItem
                   href="/admin/pyq"
                   icon={<Shield className="h-4 w-4" />}
-                  label="Admin · Past papers"
+                  label="Admin · Papers & notes"
                 />
+                <a
+                  href="/map?calibrate=1"
+                  className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-text-secondary transition-colors hover:bg-bg-hover hover:text-text-primary"
+                >
+                  <MapIcon className="h-4 w-4" />
+                  Admin · Fix map pins
+                </a>
                 <div className="my-1 h-px bg-border-subtle" />
               </>
             )}

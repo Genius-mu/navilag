@@ -30,12 +30,18 @@ type ExplorerState = {
   lastActiveDay: string | null;
   /** Whether the "two fingers to tilt" hint has been seen */
   seenTiltHint: boolean;
+  /** First-run walkthrough finished or skipped */
+  seenWalkthrough: boolean;
+  /** Walkthrough currently showing (not persisted) */
+  walkthroughOpen: boolean;
   /** Most recent unlock, for the toast. Not persisted. */
   lastUnlock: { locationId: string; at: number } | null;
 
   checkIn: (locationId: string) => boolean;
   touchStreak: () => void;
   markTiltHintSeen: () => void;
+  openWalkthrough: () => void;
+  closeWalkthrough: () => void;
   dismissUnlock: () => void;
   reset: () => void;
 };
@@ -60,6 +66,8 @@ export const useExplorerStore = create<ExplorerState>()(
       bestStreak: 0,
       lastActiveDay: null,
       seenTiltHint: false,
+      seenWalkthrough: false,
+      walkthroughOpen: false,
       lastUnlock: null,
 
       checkIn: (locationId) => {
@@ -85,6 +93,8 @@ export const useExplorerStore = create<ExplorerState>()(
       },
 
       markTiltHintSeen: () => set({ seenTiltHint: true }),
+      openWalkthrough: () => set({ walkthroughOpen: true }),
+      closeWalkthrough: () => set({ walkthroughOpen: false, seenWalkthrough: true }),
       dismissUnlock: () => set({ lastUnlock: null }),
       reset: () => set({ visited: {}, streak: 0, bestStreak: 0, lastActiveDay: null }),
     }),
@@ -99,6 +109,7 @@ export const useExplorerStore = create<ExplorerState>()(
         bestStreak: s.bestStreak,
         lastActiveDay: s.lastActiveDay,
         seenTiltHint: s.seenTiltHint,
+        seenWalkthrough: s.seenWalkthrough,
       }),
     },
   ),

@@ -131,6 +131,11 @@ export type Route = {
    *   - "straight" no router reachable; a straight line as a last resort
    */
   source?: "foot" | "road" | "straight";
+  /**
+   * Straight-line metres from where the mapped paths end to the
+   * destination pin. Large values mean the last stretch isn't on the map.
+   */
+  unmappedTailMetres?: number;
 };
 
 export type RouteStep = {
