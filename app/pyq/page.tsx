@@ -116,7 +116,8 @@ export default async function PyqLandingPage() {
 
           <Reveal delay={0.16}>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
-              Past papers and lecture notes. Free, curated by students.
+              Free preview. Curated by students. Browse by faculty and find what
+              you&apos;re looking for in a few taps.
             </p>
           </Reveal>
 

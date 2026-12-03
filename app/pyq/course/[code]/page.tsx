@@ -17,7 +17,6 @@ import { createClient } from "@/lib/supabase/server";
 import CoursePaperList, {
   type CoursePaper,
 } from "@/components/pyq/CoursePaperList";
-import CourseNotesList, { type CourseNote } from "@/components/pyq/CourseNotesList";
 
 type Params = { code: string };
 
@@ -85,15 +84,6 @@ export default async function CoursePage({
     .order("session", { ascending: false })
     .order("semester", { ascending: true });
 
-  // Lecture notes. If the notes table isn't set up yet the query errors —
-  // treat that as "no notes" so the papers page keeps working.
-  const { data: notesData } = await supabase
-    .from("course_notes")
-    .select("id, title, lecturer, session, file_path, view_count")
-    .eq("course_code", upperCode)
-    .order("created_at", { ascending: false });
-  const notes: CourseNote[] = (notesData ?? []) as CourseNote[];
-
   const typedPapers: CoursePaper[] = (papers ?? []).map((p) => ({
     id: p.id,
     session: p.session,
@@ -123,7 +113,7 @@ export default async function CoursePage({
         <div className="mt-4 flex items-center gap-2">
           <span className="h-1 w-1 rounded-full bg-accent" />
           <span className="font-display text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
-            {notes.length > 0 ? "Papers & notes" : "Past papers"} · {course.code}
+            Past papers · {course.code}
           </span>
         </div>
 
@@ -140,12 +130,6 @@ export default async function CoursePage({
             </p>
           </div>
         </div>
-
-        {notes.length > 0 && (
-          <div className="mt-10">
-            <CourseNotesList notes={notes} courseCode={course.code} />
-          </div>
-        )}
 
         {/* Paper list — client component handles preview modal state */}
         <div className="mt-10">
