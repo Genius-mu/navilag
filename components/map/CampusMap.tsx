@@ -484,14 +484,10 @@ function nextBearing(user: LatLng, line?: LatLng[]): number | null {
  * else was moved to its OSM position in lib/data/coordOverrides.ts.
  */
 const CHECK_FIRST: { id: string; why: string }[] = [
-  { id: "main-gate", why: "not found in OSM — off-campus routes start here" },
-  { id: "main-gate-shuttle-park", why: "moves with the Main Gate" },
-  { id: "second-gate", why: "not found in OSM; old pin was 332 m from any path" },
-  { id: "sports-centre", why: "not found in OSM by name" },
-  { id: "gst-complex", why: "not found in OSM by name" },
-  { id: "tayo-aderinokun-hall", why: "not found in OSM by name" },
+  { id: "gst-complex", why: "no “GST complex” building found in OSM or UNILAG sources" },
   { id: "bursary", why: "not in OSM; usually near Senate" },
-  { id: "main-cafeteria", why: "OSM has a “Unilag Cafeteria” near New Hall — is that it?" },
+  { id: "tayo-aderinokun-hall", why: "placed next to the Guest Houses (±80 m)" },
+  { id: "sports-centre", why: "OSM sports centre point — check the main entrance" },
 ];
 
 function CalibrationPanel({

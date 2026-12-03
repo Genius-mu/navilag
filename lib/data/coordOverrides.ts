@@ -60,4 +60,19 @@ export const COORD_OVERRIDES: Record<string, LatLng> = {
   "new-hall-cab-drop": { lat: 6.5198, lng: 3.3923 }, // near New Hall
   "new-hall-buttery": { lat: 6.5201, lng: 3.3927 }, // near New Hall
   "new-hall-print-hub": { lat: 6.5201, lng: 3.3928 }, // near New Hall
+
+  // 3 Dec 2026, second pass
+  // Gates from car routes off campus (cars can only leave through a gate):
+  // University Road meets Akoka Road at the west edge; the south exit runs
+  // International School Rd → Olumo St → Iwaya Road ("Iwaya Road axis").
+  "main-gate": { lat: 6.51776, lng: 3.3853 },
+  "main-gate-shuttle-park": { lat: 6.51785, lng: 3.38575 }, // just inside the Main Gate
+  "second-gate": { lat: 6.511182, lng: 3.388355 },
+  // OSM: amenity=sports_centre on the west side (pool, cricket oval nearby)
+  "sports-centre": { lat: 6.517165, lng: 3.389932 },
+  // OSM building "Unilag Cafeteria"
+  "main-cafeteria": { lat: 6.519516, lng: 3.39169 },
+  // UNILAG: "Tayo Aderinokun Lecture Theatre (near the UNILAG Guest Houses)";
+  // OSM Guest House at 6.521826, 3.398930
+  "tayo-aderinokun-hall": { lat: 6.5216, lng: 3.3987 },
 };
