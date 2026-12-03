@@ -364,7 +364,7 @@ const RAW_LOCATIONS: Location[] = [
     aliases: ["tayo aderinokun", "tayo hall", "aderinokun hall"],
     category: "faculty",
     coords: { lat: 6.5165, lng: 3.3965 },
-    shortDescription: "Major lecture auditorium near Faculty of Social Sciences.",
+    shortDescription: "Major lecture theatre near the UNILAG Guest Houses.",
     description:
       "High-capacity lecture theatre hosting 100-level GST courses, general lectures, and faculty symposia.",
     freshersPick: true,
