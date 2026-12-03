@@ -48,6 +48,8 @@ export interface MLMap {
   remove(): void;
   resize(): void;
   addControl(control: unknown, position?: string): void;
+  hasImage(id: string): boolean;
+  addImage(id: string, image: { width: number; height: number; data: Uint8Array }): void;
   querySourceFeatures?(sourceId: string, opts?: { sourceLayer?: string }): unknown[];
   getZoom(): number;
   getPitch(): number;
