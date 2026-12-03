@@ -71,16 +71,21 @@ export default function Walkthrough() {
 
   useEffect(() => {
     if (!open) return;
+    // Capture phase + stopPropagation: while the tour is open, these keys
+    // belong to it (Escape used to also close the place panel underneath).
     const onKey = (e: KeyboardEvent) => {
+      if (!["ArrowRight", "ArrowLeft", "Escape"].includes(e.key)) return;
+      e.stopPropagation();
+      e.preventDefault();
       if (e.key === "ArrowRight") go(step + 1);
       if (e.key === "ArrowLeft") go(step - 1);
       if (e.key === "Escape") finish(false);
     };
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       document.body.style.overflow = prev;
     };
   });

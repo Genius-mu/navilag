@@ -15,6 +15,7 @@ import { Check, Loader2, MapPinned, Sparkles } from "lucide-react";
 
 import { useGeolocation } from "@/lib/hooks/useGeolocation";
 import { useExplorerStore, XP_PER_PLACE } from "@/lib/store/useExplorerStore";
+import { useMapStore } from "@/lib/store/useMapStore";
 import { haversineDistance, formatDistance } from "@/lib/utils/distance";
 import { createClient } from "@/lib/supabase/client";
 import type { Location } from "@/lib/data/types";
@@ -87,11 +88,23 @@ export default function ExplorerActions({ location }: { location: Location }) {
   }, [intent, geo.position, geo.accuracy, location.id, location.coords, checkIn]);
 
   useEffect(() => {
-    if (intent && geo.error) {
+    if (!intent || !geo.error) return;
+    // Fresh fix failed (common indoors / on laptops). If the map already
+    // has a recent position, use it for check-ins rather than giving up.
+    const known = useMapStore.getState().userPosition;
+    if (intent === "checkin" && known) {
+      const d = haversineDistance(known, location.coords);
+      if (d <= CHECKIN_RADIUS_M) {
+        checkIn(location.id);
+        setNote({ tone: "ok", text: `Discovered! +${XP_PER_PLACE} XP` });
+      } else {
+        setNote({ tone: "warn", text: `You're ${formatDistance(d)} away — get closer to check in.` });
+      }
+    } else {
       setNote({ tone: "warn", text: geo.error.message });
-      setIntent(null);
     }
-  }, [intent, geo.error]);
+    setIntent(null);
+  }, [intent, geo.error, location.id, location.coords, checkIn]);
 
   const start = (which: Exclude<Intent, null>) => {
     setNote(null);

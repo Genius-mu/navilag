@@ -879,3 +879,12 @@ input:-webkit-autofill:active {
     animation: none;
   }
 }
+
+/* Short screens (landscape laptops, small phones): drop the zoom buttons so
+   the control stack never slides under the search/filter bar. Pinch and
+   scroll still zoom. */
+@media (max-height: 680px) {
+  .navilag-zoom-group {
+    display: none;
+  }
+}

@@ -51,7 +51,7 @@ const BOUNDS: [[number, number], [number, number]] = [
 ];
 const HOME = {
   center: [CAMPUS_CENTER.lng, CAMPUS_CENTER.lat] as [number, number],
-  zoom: 16.3,
+  zoom: 15.7, // whole campus (gates to lagoon) fits on a laptop screen
   pitch: 55,
   bearing: -18,
 };
@@ -153,7 +153,10 @@ export default function CampusMap() {
           setStyleTick((t) => t + 1);
         });
 
-        instance.once("load", () => {
+        // Reveal the map as soon as the style is ready rather than waiting
+        // for every tile ("load") — on slow networks that was 10 s+ of
+        // loader. Tiles stream in underneath the intro camera move.
+        instance.once("style.load", () => {
           if (!instance || cancelled) return;
           setMap(instance);
           // The signature move: glide from flat overview into 3D.

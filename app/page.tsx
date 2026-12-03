@@ -203,7 +203,7 @@ export default function HomePage() {
                       <Icon className="relative h-6 w-6" style={{ color: `var(${c.colorVar})` }} />
                       <span className="relative">
                         <span className="block font-display text-lg font-semibold text-text-primary">{c.label}</span>
-                        <span className="text-xs text-text-muted tabular">{counts[c.id] ?? 0} places</span>
+                        <span className="text-xs text-text-muted tabular">{counts[c.id] ?? 0} {(counts[c.id] ?? 0) === 1 ? "place" : "places"}</span>
                       </span>
                     </Link>
                   </TiltCard>

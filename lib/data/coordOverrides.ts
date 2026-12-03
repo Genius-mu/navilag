@@ -52,7 +52,7 @@ export const COORD_OVERRIDES: Record<string, LatLng> = {
 
   // Small spots moved with their parent building (approximate)
   "moremi-cafeteria": { lat: 6.5173, lng: 3.397 }, // near Moremi Hall
-  "senate-cafeteria": { lat: 6.5197, lng: 3.3988 }, // near Senate
+  "senate-cafeteria": { lat: 6.5199, lng: 3.3983 }, // near Senate (offset so pins don't stack)
   "arts-car-park-vendors": { lat: 6.5182, lng: 3.3977 }, // near Arts
   "education-cab-park": { lat: 6.5166, lng: 3.3862 }, // near Education
   "edu-print-hub": { lat: 6.5165, lng: 3.386 }, // near Education
