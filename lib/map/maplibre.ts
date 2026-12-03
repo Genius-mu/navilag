@@ -10,8 +10,11 @@
  */
 
 export const MAPLIBRE_VERSION = "4.7.1";
-const JS_URL = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`;
-const CSS_URL = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.css`;
+// Two CDNs: if the first is down or blocked on a network, try the second.
+const CDNS = [
+  `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist`,
+  `https://cdn.jsdelivr.net/npm/maplibre-gl@${MAPLIBRE_VERSION}/dist`,
+];
 
 // ---------------------------------------------------------------------------
 // Types (subset)
@@ -45,6 +48,7 @@ export interface MLMap {
   remove(): void;
   resize(): void;
   addControl(control: unknown, position?: string): void;
+  querySourceFeatures?(sourceId: string, opts?: { sourceLayer?: string }): unknown[];
   getZoom(): number;
   getPitch(): number;
   getBearing(): number;
@@ -115,32 +119,49 @@ export function loadMaplibre(): Promise<MaplibreGL> {
   if (window.maplibregl) return Promise.resolve(window.maplibregl);
   if (loading) return loading;
 
-  loading = new Promise<MaplibreGL>((resolve, reject) => {
-    if (!document.querySelector(`link[data-maplibre]`)) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = CSS_URL;
-      link.dataset.maplibre = "1";
-      document.head.appendChild(link);
+  loading = (async () => {
+    let lastError: Error | null = null;
+    for (const base of CDNS) {
+      try {
+        return await loadFrom(base);
+      } catch (err) {
+        lastError = err as Error;
+      }
     }
-
-    const script = document.createElement("script");
-    script.src = JS_URL;
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    script.onload = () => {
-      if (window.maplibregl) resolve(window.maplibregl);
-      else reject(new Error("MapLibre loaded but did not register"));
-    };
-    script.onerror = () => {
-      loading = null; // allow a retry
-      script.remove();
-      reject(new Error("Couldn't download the map engine. Check your connection."));
-    };
-    document.head.appendChild(script);
-  });
+    loading = null; // allow a retry later
+    throw lastError ?? new Error("Couldn't download the map engine. Check your connection.");
+  })();
 
   return loading;
+}
+
+function loadFrom(base: string): Promise<MaplibreGL> {
+  return new Promise<MaplibreGL>((resolve, reject) => {
+    document.querySelector("link[data-maplibre]")?.remove();
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = `${base}/maplibre-gl.css`;
+    link.dataset.maplibre = "1";
+    document.head.appendChild(link);
+
+    const script = document.createElement("script");
+    script.src = `${base}/maplibre-gl.js`;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    const timer = setTimeout(() => fail(new Error("Map engine download timed out.")), 15000);
+    function fail(err: Error) {
+      clearTimeout(timer);
+      script.remove();
+      reject(err);
+    }
+    script.onload = () => {
+      clearTimeout(timer);
+      if (window.maplibregl) resolve(window.maplibregl);
+      else fail(new Error("MapLibre loaded but did not register"));
+    };
+    script.onerror = () => fail(new Error("Couldn't download the map engine. Check your connection."));
+    document.head.appendChild(script);
+  });
 }
 
 /** Is WebGL available? Very old phones can't run a vector map. */

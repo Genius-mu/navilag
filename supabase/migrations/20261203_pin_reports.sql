@@ -24,6 +24,13 @@ create policy "anyone can report a pin"
   to anon, authenticated
   with check (true);
 
+-- Admins can read reports (and the summary view below).
+drop policy if exists "admins read pin reports" on public.pin_reports;
+create policy "admins read pin reports"
+  on public.pin_reports for select
+  to authenticated
+  using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
 -- Admin helper: median suggested position per place, with report count.
 create or replace view public.pin_report_summary
 with (security_invoker = true) as

@@ -18,6 +18,7 @@ import { useExplorerStore, XP_PER_PLACE } from "@/lib/store/useExplorerStore";
 import { haversineDistance, formatDistance } from "@/lib/utils/distance";
 import { createClient } from "@/lib/supabase/client";
 import type { Location } from "@/lib/data/types";
+import FeedbackButton from "@/components/feedback/FeedbackButton";
 
 const CHECKIN_RADIUS_M = 120;
 const REPORT_RADIUS_M = 400;
@@ -142,6 +143,8 @@ export default function ExplorerActions({ location }: { location: Location }) {
       {note && (
         <p className={`text-[11px] ${note.tone === "ok" ? "text-success" : "text-warning"}`}>{note.text}</p>
       )}
+
+      <FeedbackButton variant="link" label="Something wrong here? Tell us" className="self-start" />
     </div>
   );
 }

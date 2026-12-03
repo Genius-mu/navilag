@@ -20,7 +20,9 @@ import {
   Loader2,
   Layers,
   Navigation2,
+  HelpCircle,
 } from "lucide-react";
+import { useExplorerStore } from "@/lib/store/useExplorerStore";
 
 import { useGeolocation } from "@/lib/hooks/useGeolocation";
 import { useMapStore } from "@/lib/store/useMapStore";
@@ -58,6 +60,7 @@ export default function MapControls({
   const userPosition = useMapStore((s) => s.userPosition);
   const geo = useGeolocation();
   const [pendingLocate, setPendingLocate] = useState(false);
+  const openTour = useExplorerStore((s) => s.openWalkthrough);
 
   const is3D = pitch > 10;
   const rotated = Math.abs(bearing) > 1;
@@ -138,6 +141,10 @@ export default function MapControls({
           <Divider />
           <Btn onClick={actions.recenter} label="Whole campus">
             <Crosshair className="h-4 w-4" />
+          </Btn>
+          <Divider />
+          <Btn onClick={openTour} label="How it works">
+            <HelpCircle className="h-4 w-4" />
           </Btn>
         </Group>
 

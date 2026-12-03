@@ -6,6 +6,7 @@
  */
 
 import Link from "next/link";
+import FeedbackButton from "@/components/feedback/FeedbackButton";
 
 export default function SiteFooter() {
   return (
@@ -15,7 +16,8 @@ export default function SiteFooter() {
           NaviLag
         </Link>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <FeedbackButton variant="link" label="Feedback" />
           <Link
             href="/privacy"
             className="transition-colors hover:text-text-primary"

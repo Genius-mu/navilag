@@ -30,7 +30,7 @@ import {
 
 import { CATEGORY_LIST } from "@/lib/data/categories";
 import { getLocationById } from "@/lib/data/locations";
-import { useMapStore } from "@/lib/store/useMapStore";
+import { useMapStore, useFavoritesStore } from "@/lib/store/useMapStore";
 import { useRoute } from "@/lib/hooks/useRoute";
 import { formatDistanceAndDuration } from "@/lib/utils/distance";
 import type { CategoryId } from "@/lib/data/types";
@@ -51,9 +51,11 @@ import {
   Landmark,
   Dumbbell,
   Stethoscope,
+  Heart,
 } from "lucide-react";
 
 const ICONS = {
+  Heart,
   Building2,
   BedDouble,
   BookOpen,
@@ -122,8 +124,11 @@ export default function MapPage() {
     if (idParam && getLocationById(idParam)) {
       selectLocation(idParam);
     }
-    if (categoryParam) {
+    if (categoryParam && CATEGORY_LIST.some((c) => c.id === categoryParam)) {
       setActiveCategory(categoryParam);
+    }
+    if (params.get("filter") === "favorites") {
+      useMapStore.getState().setFavoritesOnly(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -386,12 +391,24 @@ function CategoryChipRow({
   activeCategory: CategoryId | null;
   onSelect: (id: CategoryId) => void;
 }) {
+  const favoritesOnly = useMapStore((s) => s.favoritesOnly);
+  const setFavoritesOnly = useMapStore((s) => s.setFavoritesOnly);
+  const favoriteCount = useFavoritesStore((s) => s.favorites.length);
   return (
     <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <CategoryChip
         label="All"
-        active={activeCategory === null}
-        onClick={() => activeCategory !== null && onSelect(activeCategory)}
+        active={activeCategory === null && !favoritesOnly}
+        onClick={() => {
+          setFavoritesOnly(false);
+          if (activeCategory !== null) onSelect(activeCategory);
+        }}
+      />
+      <CategoryChip
+        label={`Saved${favoriteCount ? ` · ${favoriteCount}` : ""}`}
+        icon="Heart"
+        active={favoritesOnly}
+        onClick={() => setFavoritesOnly(!favoritesOnly)}
       />
       {CATEGORY_LIST.map((cat) => (
         <CategoryChip
@@ -510,6 +527,11 @@ function RouteHUD() {
                 : originLabel
                   ? `${originLabel} → ${destination.name}`
                   : `to ${destination.name}`}
+            </span>
+          )}
+          {route.source === "foot" && (route.unmappedTailMetres ?? 0) > 60 && (
+            <span className="text-[10px] font-medium text-warning">
+              Last ~{Math.round((route.unmappedTailMetres ?? 0) / 10) * 10} m isn&apos;t on mapped paths — follow the dashes
             </span>
           )}
           {route.source && route.source !== "foot" && (

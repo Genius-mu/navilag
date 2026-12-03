@@ -190,6 +190,7 @@ async function routeWith(
     durationSeconds: estimateWalkingSeconds(distance),
     steps,
     source: engine.id,
+    unmappedTailMetres: Math.round(tail),
   };
 }
 

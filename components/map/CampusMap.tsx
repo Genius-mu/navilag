@@ -21,7 +21,7 @@ import { AlertTriangle, RotateCcw } from "lucide-react";
 
 import { LOCATIONS, CAMPUS_CENTER, getLocationById } from "@/lib/data/locations";
 import { getCategoryColorRaw } from "@/lib/data/categories";
-import { useMapStore } from "@/lib/store/useMapStore";
+import { useMapStore, useFavoritesStore } from "@/lib/store/useMapStore";
 import { useExplorerStore } from "@/lib/store/useExplorerStore";
 import type { LatLng } from "@/lib/data/types";
 import { haversineMetres } from "@/lib/utils/routeGeometry";
@@ -37,6 +37,7 @@ import {
   type BasemapId,
 } from "@/lib/map/layers";
 
+import { findOsmMatches, type SnapMatch } from "@/lib/map/osmSnap";
 import { createPinElement, setPinState, createUserElement } from "./LocationMarker";
 import MapControls from "./MapControls";
 
@@ -96,6 +97,8 @@ export default function CampusMap() {
   const compareLocationId = useMapStore((s) => s.compareLocationId);
   const userPosition = useMapStore((s) => s.userPosition);
   const visited = useExplorerStore((s) => s.visited);
+  const favoritesOnly = useMapStore((s) => s.favoritesOnly);
+  const favorites = useFavoritesStore((s) => s.favorites);
 
   const basemapRef = useRef(basemap);
   basemapRef.current = basemap;
@@ -237,11 +240,14 @@ export default function CampusMap() {
       const loc = getLocationById(id);
       const active =
         id === selectedLocationId || id === routeDestinationId || id === compareLocationId;
-      const hidden = !!activeCategory && loc?.category !== activeCategory && !active;
+      const hidden =
+        !active &&
+        ((!!activeCategory && loc?.category !== activeCategory) ||
+          (favoritesOnly && !favorites.some((f) => f.locationId === id)));
       el.style.display = hidden ? "none" : "";
       setPinState(el, { active, visited: !!visited[id] });
     });
-  }, [map, selectedLocationId, routeDestinationId, compareLocationId, activeCategory, visited]);
+  }, [map, selectedLocationId, routeDestinationId, compareLocationId, activeCategory, visited, favoritesOnly, favorites]);
 
   // ---- Focus ring (re-applied after basemap switches) -----------------
   useEffect(() => {
@@ -355,6 +361,20 @@ export default function CampusMap() {
     }
   }, [map, userPosition, following, route]);
 
+  // ---- Calibration: snap pins to OSM labels -----------------------------
+  const autoSnap = useCallback((): SnapMatch[] => {
+    const m = mapRef.current;
+    if (!m) return [];
+    const matches = findOsmMatches(m, LOCATIONS);
+    for (const match of matches) {
+      markersRef.current.get(match.id)?.marker.setLngLat([match.to.lng, match.to.lat]);
+    }
+    if (matches.length) {
+      setFixes((f) => ({ ...f, ...Object.fromEntries(matches.map((x) => [x.id, x.to])) }));
+    }
+    return matches;
+  }, []);
+
   // ---- Control actions -------------------------------------------------
   const actions = useMemo(
     () => ({
@@ -423,7 +443,7 @@ export default function CampusMap() {
         />
       )}
       {map && !calibrating && <TiltHint />}
-      {map && calibrating && <CalibrationPanel fixes={fixes} />}
+      {map && calibrating && <CalibrationPanel fixes={fixes} onAutoSnap={autoSnap} />}
     </div>
   );
 }
@@ -450,17 +470,87 @@ function nextBearing(user: LatLng, line?: LatLng[]): number | null {
   return bearingBetween(user, line[line.length - 1]);
 }
 
-function CalibrationPanel({ fixes }: { fixes: Record<string, LatLng> }) {
+/**
+ * Pins flagged on 3 Dec 2026 by checking every pin against the OSM
+ * walking network (distance to nearest path) and nearby path names.
+ */
+const CHECK_FIRST: { id: string; why: string }[] = [
+  { id: "senate-building", why: "address is Otunba Payne St; pin is ~250 m south of it" },
+  { id: "main-auditorium", why: "opposite Senate car park; 63 m from any path" },
+  { id: "second-gate", why: "332 m from any path" },
+  { id: "amina-hall", why: "181 m from any path" },
+  { id: "new-hall", why: "100 m from any path" },
+  { id: "new-hall-buttery", why: "103 m from any path" },
+  { id: "new-hall-print-hub", why: "117 m from any path" },
+  { id: "moremi-hall", why: "84 m from any path" },
+  { id: "kofo-ademola-hall", why: "sits on a path named “Zoology” (Science)" },
+  { id: "faculty-of-management-sciences", why: "“FBA Walkway” is ~300 m NW of the pin" },
+  { id: "faculty-of-environmental-sciences", why: "pin is on the FBA Walkway" },
+  { id: "jaja-hall", why: "71 m from any path" },
+];
+
+function CalibrationPanel({
+  fixes,
+  onAutoSnap,
+}: {
+  fixes: Record<string, LatLng>;
+  onAutoSnap: () => SnapMatch[];
+}) {
   const [copied, setCopied] = useState(false);
+  const [snapped, setSnapped] = useState<SnapMatch[] | null>(null);
   const count = Object.keys(fixes).length;
   const json = JSON.stringify(fixes, null, 2);
 
   return (
-    <div className="absolute bottom-24 left-3 z-30 w-64 rounded-xl border border-warning/50 bg-bg-overlay/95 p-3 text-xs shadow-xl backdrop-blur-xl md:bottom-6">
+    <div className="absolute bottom-24 left-3 z-30 flex max-h-[60vh] w-72 flex-col rounded-xl border border-warning/50 bg-bg-overlay/95 p-3 text-xs shadow-xl backdrop-blur-xl md:bottom-6">
       <div className="font-semibold text-warning">Calibration mode</div>
       <p className="mt-1 text-text-secondary">
         Satellite view → drag each pin onto its entrance. {count} moved.
       </p>
+
+      <details className="mt-2 rounded-md border border-border-subtle bg-bg-base/60 p-2">
+        <summary className="cursor-pointer font-medium text-text-primary">Check these first</summary>
+        <ul className="mt-1 flex flex-col gap-0.5 text-text-secondary">
+          {CHECK_FIRST.map((c) => (
+            <li key={c.id}>
+              <span className="text-text-primary">{getLocationById(c.id)?.name ?? c.id}</span>
+              <span className="text-text-muted"> — {c.why}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      <button
+        type="button"
+        onClick={() => setSnapped(onAutoSnap())}
+        className="mt-2 w-full rounded-md border border-warning/60 px-3 py-2 font-semibold text-warning hover:bg-warning/10"
+      >
+        Auto-snap to OpenStreetMap
+      </button>
+      {snapped && (
+        <div className="mt-2 min-h-0 flex-1 overflow-y-auto rounded-md border border-border-subtle bg-bg-base/60 p-2">
+          {snapped.length === 0 ? (
+            <p className="text-text-muted">
+              No name matches in view. Zoom to ~16 over campus and try again.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {snapped.map((m) => (
+                <li key={m.id} className="leading-snug">
+                  <span className="text-text-primary">{m.name}</span>
+                  <span className="text-text-muted">
+                    {" "}→ “{m.osmName}” · {m.movedMetres} m
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {snapped.length > 0 && (
+            <p className="mt-2 text-[10px] text-warning">Check each moved pin on satellite before copying.</p>
+          )}
+        </div>
+      )}
+
       <button
         type="button"
         disabled={count === 0}
@@ -493,10 +583,12 @@ function MapBootOverlay() {
 function TiltHint() {
   const seen = useExplorerStore((s) => s.seenTiltHint);
   const markSeen = useExplorerStore((s) => s.markTiltHintSeen);
+  // Don't talk over the walkthrough — wait until it's done.
+  const tourDone = useExplorerStore((s) => s.seenWalkthrough && !s.walkthroughOpen);
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (seen) return;
+    if (seen || !tourDone) return;
     const t1 = setTimeout(() => setShow(true), 3200);
     const t2 = setTimeout(() => {
       setShow(false);
@@ -506,7 +598,7 @@ function TiltHint() {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [seen, markSeen]);
+  }, [seen, markSeen, tourDone]);
 
   if (!show) return null;
   const touch = typeof window !== "undefined" && "ontouchstart" in window;
