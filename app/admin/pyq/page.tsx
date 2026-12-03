@@ -19,22 +19,19 @@ import {
   FileText,
   ShieldCheck,
   BookOpen,
-  BookOpenText,
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import BulkUpload from "@/components/admin/BulkUpload";
 import QueueList from "@/components/admin/QueueList";
 import AllPapers from "@/components/admin/AllPapers";
 import CourseManager from "@/components/admin/CourseManager";
-import NotesManager from "@/components/admin/NotesManager";
 
-type TabId = "upload" | "queue" | "all" | "notes" | "courses";
+type TabId = "upload" | "queue" | "all" | "courses";
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode }[] = [
   { id: "upload", label: "Upload", icon: <UploadCloud className="h-4 w-4" /> },
   { id: "queue", label: "Queue", icon: <ClipboardList className="h-4 w-4" /> },
   { id: "all", label: "All papers", icon: <FileText className="h-4 w-4" /> },
-  { id: "notes", label: "Notes", icon: <BookOpenText className="h-4 w-4" /> },
   { id: "courses", label: "Courses", icon: <BookOpen className="h-4 w-4" /> },
 ];
 
@@ -101,7 +98,6 @@ export default function AdminPyqPage() {
           )}
           {tab === "queue" && <QueueList key="queue" />}
           {tab === "all" && <AllPapers key="all" />}
-          {tab === "notes" && <NotesManager key="notes" />}
           {tab === "courses" && <CourseManager key="courses" />}
         </div>
       </div>

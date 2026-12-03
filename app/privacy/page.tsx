@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description: "What NaviLag collects, why, and what you can do about it.",
 };
 
-const LAST_UPDATED = "3 December 2026";
+const LAST_UPDATED = "23 July 2026";
 const CONTACT_EMAIL = "adegbitemustapha247@gmail.com";
 
 export default function PrivacyPage() {
@@ -92,25 +92,7 @@ export default function PrivacyPage() {
             The map can use your device&apos;s location to show where you are
             and give walking directions. Your browser asks permission first, and
             you can refuse — the map still works. Your location is used in the
-            browser and to request a walking route; we never store it. The one
-            exception is when you tap <strong>Pin off?</strong> on a place: that
-            sends your current position (and its GPS accuracy) so we can correct
-            the pin. It isn&apos;t linked to your name.
-          </p>
-
-          <SubHeading>Campus Explorer</SubHeading>
-          <p>
-            Places you check in at, your streak and your badges are stored only
-            on your device. Clearing your browser data resets them.
-          </p>
-
-          <SubHeading>Feedback chat</SubHeading>
-          <p>
-            The Feedback button opens a chat assistant run on SAIM, a service
-            built by NaviLag&apos;s developer. What you type, and the page you
-            were on, is saved so we can read it and fix things, and is processed
-            by Google&apos;s Gemini AI to write replies. Don&apos;t share
-            passwords or anything private in it.
+            browser and to request a walking route; we never store it.
           </p>
 
           <SubHeading>What we don&apos;t collect</SubHeading>
