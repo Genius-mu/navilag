@@ -85,7 +85,7 @@ export default function MapControls({
   return (
     <div className="pointer-events-none absolute right-3 top-1/2 z-[25] -translate-y-1/2 md:right-5">
       <div className="pointer-events-auto flex flex-col gap-2">
-        <Group>
+        <Group className="navilag-zoom-group">
           <Btn onClick={actions.zoomIn} label="Zoom in">
             <Plus className="h-4 w-4" />
           </Btn>
@@ -174,9 +174,9 @@ export default function MapControls({
   );
 }
 
-function Group({ children }: { children: React.ReactNode }) {
+function Group({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-border-default bg-bg-overlay/90 shadow-lg backdrop-blur-md">
+    <div className={`flex flex-col overflow-hidden rounded-xl border border-border-default bg-bg-overlay/90 shadow-lg backdrop-blur-md ${className}`}>
       {children}
     </div>
   );
