@@ -480,22 +480,18 @@ function nextBearing(user: LatLng, line?: LatLng[]): number | null {
 }
 
 /**
- * Pins flagged on 3 Dec 2026 by checking every pin against the OSM
- * walking network (distance to nearest path) and nearby path names.
+ * Pins not yet confirmed against OpenStreetMap (3 Dec 2026). Everything
+ * else was moved to its OSM position in lib/data/coordOverrides.ts.
  */
 const CHECK_FIRST: { id: string; why: string }[] = [
-  { id: "senate-building", why: "address is Otunba Payne St; pin is ~250 m south of it" },
-  { id: "main-auditorium", why: "opposite Senate car park; 63 m from any path" },
-  { id: "second-gate", why: "332 m from any path" },
-  { id: "amina-hall", why: "181 m from any path" },
-  { id: "new-hall", why: "100 m from any path" },
-  { id: "new-hall-buttery", why: "103 m from any path" },
-  { id: "new-hall-print-hub", why: "117 m from any path" },
-  { id: "moremi-hall", why: "84 m from any path" },
-  { id: "kofo-ademola-hall", why: "sits on a path named “Zoology” (Science)" },
-  { id: "faculty-of-management-sciences", why: "“FBA Walkway” is ~300 m NW of the pin" },
-  { id: "faculty-of-environmental-sciences", why: "pin is on the FBA Walkway" },
-  { id: "jaja-hall", why: "71 m from any path" },
+  { id: "main-gate", why: "not found in OSM — off-campus routes start here" },
+  { id: "main-gate-shuttle-park", why: "moves with the Main Gate" },
+  { id: "second-gate", why: "not found in OSM; old pin was 332 m from any path" },
+  { id: "sports-centre", why: "not found in OSM by name" },
+  { id: "gst-complex", why: "not found in OSM by name" },
+  { id: "tayo-aderinokun-hall", why: "not found in OSM by name" },
+  { id: "bursary", why: "not in OSM; usually near Senate" },
+  { id: "main-cafeteria", why: "OSM has a “Unilag Cafeteria” near New Hall — is that it?" },
 ];
 
 function CalibrationPanel({
