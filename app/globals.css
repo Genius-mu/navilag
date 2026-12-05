@@ -888,3 +888,78 @@ input:-webkit-autofill:active {
     display: none;
   }
 }
+
+/* ===================================================================
+   Freshers — anime golden-hour scene
+   =================================================================== */
+.anime-sky {
+  background:
+    radial-gradient(ellipse 80% 45% at 62% 62%, rgba(255, 170, 120, 0.55), transparent 70%),
+    linear-gradient(180deg, #120d33 0%, #2b1d5e 22%, #5a3487 42%, #b2558a 58%, #f08a74 68%, #ffc58a 76%, #6b4a8a 80%, #241a45 100%);
+}
+.anime-water {
+  background: linear-gradient(180deg, #8a5a8f 0%, #4a3570 30%, #1e1840 70%, #0d0b22 100%);
+}
+.anime-shimmer {
+  background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(255, 210, 170, 0.08) 7px 8px);
+  animation: anime-shimmer 6s linear infinite;
+  mask-image: linear-gradient(180deg, black, transparent);
+}
+.anime-sun-reflect {
+  background: linear-gradient(180deg, rgba(255, 210, 150, 0.75), rgba(255, 150, 120, 0.15) 70%, transparent);
+  filter: blur(6px);
+  mask-image: repeating-linear-gradient(180deg, black 0 5px, transparent 5px 9px);
+  animation: anime-reflect 3s ease-in-out infinite;
+}
+.anime-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 220, 170, 0.09) 0deg 4deg, transparent 4deg 14deg);
+  mask-image: radial-gradient(circle, black 5%, transparent 45%);
+  animation: anime-spin 140s linear infinite;
+}
+.anime-star { animation: anime-twinkle 3.5s ease-in-out infinite; box-shadow: 0 0 4px rgba(255, 255, 255, 0.8); }
+.anime-window { animation: anime-flicker 7s ease-in-out infinite; }
+.anime-beacon { animation: anime-twinkle 1.6s ease-in-out infinite; }
+.anime-drift-slow { animation: anime-drift 220s linear infinite; }
+.anime-drift-mid { animation: anime-drift 150s linear infinite; }
+.anime-drift-fast { animation: anime-drift 95s linear infinite; }
+.anime-bird { left: -5%; animation: anime-fly 26s linear infinite; }
+.anime-bird-slow { animation-duration: 38s; }
+.anime-wing { transform-origin: center; animation: anime-flap 0.7s ease-in-out infinite; }
+.anime-sway { animation: anime-sway 7s ease-in-out infinite; }
+.anime-sway-alt { animation-duration: 9s; animation-delay: -2s; }
+.anime-tag { animation: anime-bob 5s ease-in-out infinite; }
+.anime-cue { animation: anime-bob 2.4s ease-in-out infinite; }
+.anime-title-main {
+  background: linear-gradient(180deg, #fff 20%, #ffe2c4 60%, #ffb39a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 #d9799a) drop-shadow(0 2px 0 #b65a86) drop-shadow(0 3px 0 #8f4479)
+    drop-shadow(0 4px 0 #6a3270) drop-shadow(0 14px 24px rgba(20, 8, 40, 0.6));
+}
+.anime-title > span:first-child { text-shadow: 0 2px 14px rgba(20, 10, 40, 0.6); }
+.anime-panel {
+  background: linear-gradient(180deg, rgba(20, 14, 44, 0.62), rgba(10, 9, 28, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+@keyframes anime-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes anime-spin { to { transform: rotate(360deg); } }
+@keyframes anime-twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes anime-flicker { 0%, 100% { opacity: 1; } 48% { opacity: 0.85; } 50% { opacity: 0.3; } 52% { opacity: 0.9; } }
+@keyframes anime-shimmer { from { background-position: 0 0; } to { background-position: 0 32px; } }
+@keyframes anime-reflect { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.25); } }
+@keyframes anime-fly { 0% { transform: translate(0, 0); } 50% { transform: translate(55vw, -30px); } 100% { transform: translate(112vw, 10px); } }
+@keyframes anime-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-0.6); } }
+@keyframes anime-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg); } }
+@keyframes anime-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .anime-scene *, .anime-tag, .anime-cue { animation: none !important; }
+}
+@media (max-width: 640px) {
+  .anime-panel { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+}

@@ -75,8 +75,8 @@ export default function PersonalizedFreshers() {
     : [];
 
   return (
-    <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10 md:py-20">
-      <div className="mx-auto max-w-3xl">
+    <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+      <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
         <SectionLabel>
           {isSignedIn ? "Made for you" : "Sign in to personalize"}
         </SectionLabel>
