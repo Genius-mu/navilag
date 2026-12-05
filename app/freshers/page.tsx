@@ -26,7 +26,6 @@ import {
   Landmark,
   AlertCircle,
   Lightbulb,
-  Sparkles,
   Sun,
   Clock,
   Smartphone,
@@ -44,6 +43,9 @@ import CampusSurvivalSpots from "@/components/freshers/CampusSurvivalSpots";
 import FresherChecklist from "@/components/freshers/FresherChecklist";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ExplorerCard from "@/components/explorer/ExplorerCard";
+import AnimeSkyScene from "@/components/freshers/AnimeSkyScene";
+import FreshersHero from "@/components/freshers/FreshersHero";
+import TiltCard from "@/components/freshers/TiltCard";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 
@@ -112,52 +114,14 @@ export default function FreshersPage() {
   ];
 
   return (
-    <main className="relative min-h-dvh overflow-hidden">
-      <BackdropGrid />
+    <main className="relative min-h-dvh overflow-x-clip bg-[#0a0920]">
+      <AnimeSkyScene />
 
       {/* ============ Top bar (auth-aware) ============ */}
       <SiteHeader />
 
-      {/* ============ Hero ============ */}
-      <section className="relative z-10 px-6 pt-10 pb-16 md:px-10 md:pt-16 md:pb-24">
-        <div className="mx-auto max-w-3xl">
-          <Reveal>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs text-text-secondary backdrop-blur-sm">
-              <Sparkles className="h-3 w-3 text-accent" />
-              <span>For new students</span>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.08}>
-            <h1 className="mt-5 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em] text-text-primary md:text-7xl">
-              Welcome to
-              <br />
-              <span className="relative inline-block">
-                <span className="relative z-10">UNILAG.</span>
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-1 h-3 bg-accent md:bottom-2 md:h-4"
-                />
-              </span>
-            </h1>
-          </Reveal>
-
-          <Reveal delay={0.16}>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
-              Nobody tells you that the first week is mostly walking in circles.
-              You&apos;ll ask for directions, get sent the wrong way, and arrive
-              at three lecture halls before finding yours.
-            </p>
-          </Reveal>
-          <Reveal delay={0.22}>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
-              This page is the cheat sheet — the buildings you&apos;ll actually
-              need to find in your first month. Tap any of them to see them on
-              the map. We&apos;ll get you to class.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      {/* ============ Hero (3D title over the anime sky) ============ */}
+      <FreshersHero />
 
       {/* ============ Campus Explorer — progress + spot of the day ============ */}
       <section className="relative z-10 px-6 pb-16 md:px-10">
@@ -172,8 +136,8 @@ export default function FreshersPage() {
       <PersonalizedFreshers />
 
       {/* ============ Start here — top 4 essentials ============ */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10">
-        <div className="mx-auto max-w-3xl">
+      <section id="start" className="relative z-10 scroll-mt-20 px-4 py-8 md:px-10 md:py-12">
+        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>Start here</SectionLabel>
           </Reveal>
@@ -191,6 +155,7 @@ export default function FreshersPage() {
 
           <Stagger className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <StaggerItem>
+              <TiltCard className="h-full">
               <PriorityCard
                 step="01"
                 title="Your faculty"
@@ -198,8 +163,10 @@ export default function FreshersPage() {
                 cta="Browse faculties"
                 href="/map?category=faculty"
               />
+            </TiltCard>
             </StaggerItem>
             <StaggerItem>
+              <TiltCard className="h-full">
               <PriorityCard
                 step="02"
                 title="Your hostel"
@@ -207,8 +174,10 @@ export default function FreshersPage() {
                 cta="View hostels"
                 href="/map?category=hostel"
               />
+            </TiltCard>
             </StaggerItem>
             <StaggerItem>
+              <TiltCard className="h-full">
               <PriorityCard
                 step="03"
                 title="The Main Library"
@@ -216,8 +185,10 @@ export default function FreshersPage() {
                 cta="Find the library"
                 href="/location/main-library"
               />
+            </TiltCard>
             </StaggerItem>
             <StaggerItem>
+              <TiltCard className="h-full">
               <PriorityCard
                 step="04"
                 title="The Health Centre"
@@ -225,14 +196,15 @@ export default function FreshersPage() {
                 cta="Locate Health Centre"
                 href="/location/health-centre"
               />
+            </TiltCard>
             </StaggerItem>
           </Stagger>
         </div>
       </section>
 
       {/* ============ Fresher Screening & Reg Trail ============ */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10">
-        <div className="mx-auto max-w-3xl">
+      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
           <Reveal>
             <ScreeningTrail />
           </Reveal>
@@ -240,8 +212,8 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Campus Survival Pins ============ */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10">
-        <div className="mx-auto max-w-3xl">
+      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
           <Reveal>
             <CampusSurvivalSpots />
           </Reveal>
@@ -249,8 +221,8 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Interactive Fresher Readiness Checklist ============ */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10">
-        <div className="mx-auto max-w-3xl">
+      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
           <Reveal>
             <FresherChecklist />
           </Reveal>
@@ -258,8 +230,8 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Categorized picks ============ */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10">
-        <div className="mx-auto max-w-3xl">
+      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>The full list</SectionLabel>
           </Reveal>
@@ -329,8 +301,8 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Survival tips ============ */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10">
-        <div className="mx-auto max-w-3xl">
+      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>First-week tips</SectionLabel>
           </Reveal>
@@ -343,54 +315,66 @@ export default function FreshersPage() {
 
           <Stagger className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
             <StaggerItem>
+              <TiltCard className="h-full" max={7}>
               <TipCard
                 icon={<Sun className="h-4 w-4" />}
                 title="Walk at the right time"
                 body="Akoka heat is real. Move between classes early in the day. The walk from Jaja to Engineering is brutal at 1pm."
               />
+            </TiltCard>
             </StaggerItem>
             <StaggerItem>
+              <TiltCard className="h-full" max={7}>
               <TipCard
                 icon={<Clock className="h-4 w-4" />}
                 title="Add 15 minutes"
                 body="Every walking estimate. UNILAG is bigger than you think, and you'll stop for friends, shawarma, or shade."
               />
+            </TiltCard>
             </StaggerItem>
             <StaggerItem>
+              <TiltCard className="h-full" max={7}>
               <TipCard
                 icon={<Users className="h-4 w-4" />}
                 title="Ask older students, not security"
                 body="Security knows the gates. Older students know the shortcuts. Look for someone in faculty colours or with a backpack."
               />
+            </TiltCard>
             </StaggerItem>
             <StaggerItem>
+              <TiltCard className="h-full" max={7}>
               <TipCard
                 icon={<Smartphone className="h-4 w-4" />}
                 title="Save your essentials"
                 body="Use the Save button on each location. Your hostel and faculty should be one tap away from the home screen."
               />
+            </TiltCard>
             </StaggerItem>
             <StaggerItem>
+              <TiltCard className="h-full" max={7}>
               <TipCard
                 icon={<AlertCircle className="h-4 w-4" />}
                 title="Know your gate"
                 body="Main Gate (Akoka) is the busy one. Second Gate is faster if your hostel is on that side. Pick the right one."
               />
+            </TiltCard>
             </StaggerItem>
             <StaggerItem>
+              <TiltCard className="h-full" max={7}>
               <TipCard
                 icon={<Lightbulb className="h-4 w-4" />}
                 title="Lecture halls move"
                 body="Your timetable might say one venue but it can change. Always check the noticeboard or class group the morning of."
               />
+            </TiltCard>
             </StaggerItem>
           </Stagger>
         </div>
       </section>
 
       {/* ============ Category quick links ============ */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-16 md:px-10">
-        <div className="mx-auto max-w-3xl">
+      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>Browse by type</SectionLabel>
           </Reveal>
@@ -432,8 +416,8 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Final CTA ============ */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-20 md:px-10 md:py-28">
-        <div className="mx-auto max-w-3xl text-center">
+      <section className="relative z-10 px-4 py-12 md:px-10 md:py-20">
+        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-8 text-center md:p-14">
           <Reveal>
             <Compass className="mx-auto h-8 w-8 text-accent" />
             <h2 className="mt-6 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
@@ -499,9 +483,9 @@ function PriorityCard({
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col gap-3 rounded-lg border border-border-subtle bg-bg-elevated/40 p-5 transition-colors hover:border-border-default hover:bg-bg-elevated md:p-6"
+      className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-5 transition-colors hover:border-amber-200/30 md:p-6"
     >
-      <div className="font-display text-xs font-medium tracking-widest text-text-muted">
+      <div className="font-display text-4xl font-bold leading-none tracking-tight text-transparent [-webkit-text-stroke:1px_rgba(255,200,170,0.55)]">
         {step}
       </div>
       <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-text-primary">
@@ -526,8 +510,8 @@ function TipCard({
   body: string;
 }) {
   return (
-    <div className="h-full rounded-lg border border-border-subtle bg-bg-elevated/40 p-5">
-      <div className="grid h-8 w-8 place-items-center rounded-md border border-border-subtle bg-bg-elevated text-accent">
+    <div className="h-full rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-5">
+      <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-300/25 to-rose-400/20 text-amber-200">
         {icon}
       </div>
       <h3 className="mt-3 font-display text-base font-semibold tracking-tight text-text-primary">
@@ -537,25 +521,5 @@ function TipCard({
         {body}
       </p>
     </div>
-  );
-}
-
-function BackdropGrid() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 z-0"
-      style={{
-        backgroundImage: `
-          linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)
-        `,
-        backgroundSize: "56px 56px",
-        maskImage:
-          "radial-gradient(ellipse 70% 35% at 50% 0%, black 30%, transparent 75%)",
-        WebkitMaskImage:
-          "radial-gradient(ellipse 70% 35% at 50% 0%, black 30%, transparent 75%)",
-      }}
-    />
   );
 }
