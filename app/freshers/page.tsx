@@ -43,7 +43,7 @@ import CampusSurvivalSpots from "@/components/freshers/CampusSurvivalSpots";
 import FresherChecklist from "@/components/freshers/FresherChecklist";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ExplorerCard from "@/components/explorer/ExplorerCard";
-import AnimeSkyScene from "@/components/freshers/AnimeSkyScene";
+import RoadScene from "@/components/freshers/RoadScene";
 import FreshersHero from "@/components/freshers/FreshersHero";
 import TiltCard from "@/components/freshers/TiltCard";
 import Reveal from "@/components/motion/Reveal";
@@ -114,18 +114,18 @@ export default function FreshersPage() {
   ];
 
   return (
-    <main className="relative min-h-dvh overflow-x-clip bg-[#0a0920]">
-      <AnimeSkyScene />
+    <main className="relative min-h-dvh overflow-x-clip bg-[#557538]">
+      <RoadScene />
 
       {/* ============ Top bar (auth-aware) ============ */}
       <SiteHeader />
 
-      {/* ============ Hero (3D title over the anime sky) ============ */}
+      {/* ============ Hero ============ */}
       <FreshersHero />
 
       {/* ============ Campus Explorer — progress + spot of the day ============ */}
       <section className="relative z-10 px-6 pb-16 md:px-10">
-        <div className="mx-auto max-w-xl">
+        <div className="mx-auto max-w-xl lg:ml-[5vw] lg:mr-0">
           <Reveal>
             <ExplorerCard />
           </Reveal>
@@ -137,7 +137,7 @@ export default function FreshersPage() {
 
       {/* ============ Start here — top 4 essentials ============ */}
       <section id="start" className="relative z-10 scroll-mt-20 px-4 py-8 md:px-10 md:py-12">
-        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
+        <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>Start here</SectionLabel>
           </Reveal>
@@ -204,7 +204,7 @@ export default function FreshersPage() {
 
       {/* ============ Fresher Screening & Reg Trail ============ */}
       <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
-        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
+        <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <ScreeningTrail />
           </Reveal>
@@ -213,7 +213,7 @@ export default function FreshersPage() {
 
       {/* ============ Campus Survival Pins ============ */}
       <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
-        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
+        <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <CampusSurvivalSpots />
           </Reveal>
@@ -222,7 +222,7 @@ export default function FreshersPage() {
 
       {/* ============ Interactive Fresher Readiness Checklist ============ */}
       <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
-        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
+        <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <FresherChecklist />
           </Reveal>
@@ -231,7 +231,7 @@ export default function FreshersPage() {
 
       {/* ============ Categorized picks ============ */}
       <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
-        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
+        <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>The full list</SectionLabel>
           </Reveal>
@@ -302,7 +302,7 @@ export default function FreshersPage() {
 
       {/* ============ Survival tips ============ */}
       <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
-        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
+        <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>First-week tips</SectionLabel>
           </Reveal>
@@ -374,7 +374,7 @@ export default function FreshersPage() {
 
       {/* ============ Category quick links ============ */}
       <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
-        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-6 md:p-10">
+        <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>Browse by type</SectionLabel>
           </Reveal>
@@ -417,7 +417,7 @@ export default function FreshersPage() {
 
       {/* ============ Final CTA ============ */}
       <section className="relative z-10 px-4 py-12 md:px-10 md:py-20">
-        <div className="anime-panel mx-auto max-w-3xl rounded-3xl p-8 text-center md:p-14">
+        <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-8 text-center md:p-14">
           <Reveal>
             <Compass className="mx-auto h-8 w-8 text-accent" />
             <h2 className="mt-6 font-display text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
@@ -483,9 +483,9 @@ function PriorityCard({
   return (
     <Link
       href={href}
-      className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-5 transition-colors hover:border-amber-200/30 md:p-6"
+      className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition-colors hover:border-[#f2c230]/40 md:p-6"
     >
-      <div className="font-display text-4xl font-bold leading-none tracking-tight text-transparent [-webkit-text-stroke:1px_rgba(255,200,170,0.55)]">
+      <div className="font-display text-4xl font-bold leading-none tracking-tight text-transparent [-webkit-text-stroke:1px_rgba(242,194,48,0.7)]">
         {step}
       </div>
       <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-text-primary">
@@ -510,8 +510,8 @@ function TipCard({
   body: string;
 }) {
   return (
-    <div className="h-full rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-5">
-      <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-300/25 to-rose-400/20 text-amber-200">
+    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+      <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#f2c230]/15 text-[#f2c230]">
         {icon}
       </div>
       <h3 className="mt-3 font-display text-base font-semibold tracking-tight text-text-primary">
