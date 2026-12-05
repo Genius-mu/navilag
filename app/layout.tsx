@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Inter_Tight } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
 import BottomNav from "@/components/layout/BottomNav";
@@ -7,19 +7,22 @@ import ExplorerBoot from "@/components/explorer/ExplorerBoot";
 import Walkthrough from "@/components/onboarding/Walkthrough";
 import { Analytics } from "@vercel/analytics/react";
 
+// Fonts are self-hosted (app/fonts) so builds never depend on reaching
+// Google Fonts — that fetch kept failing on Vercel.
+
 // Display font — used for the wordmark, headings, large numbers
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = localFont({
+  src: "./fonts/SpaceGrotesk-Variable.woff2",
   variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "300 700",
   display: "swap",
 });
 
 // Body font — used for everything else
-const interTight = Inter_Tight({
+const interTight = localFont({
+  src: "./fonts/InterTight-Variable.woff2",
   variable: "--font-inter-tight",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
   display: "swap",
 });
 
