@@ -890,76 +890,104 @@ input:-webkit-autofill:active {
 }
 
 /* ===================================================================
-   Freshers — anime golden-hour scene
+   Freshers — top-down UNILAG road (one moving layer, no blur/filters)
    =================================================================== */
-.anime-sky {
-  background:
-    radial-gradient(ellipse 80% 45% at 62% 62%, rgba(255, 170, 120, 0.55), transparent 70%),
-    linear-gradient(180deg, #120d33 0%, #2b1d5e 22%, #5a3487 42%, #b2558a 58%, #f08a74 68%, #ffc58a 76%, #6b4a8a 80%, #241a45 100%);
+.road-scene {
+  --rx: 50vw; --rw: 150px; --sw: 18px; --kb: 5px; --bw: 40px;
+  --rl: calc(var(--rx) - var(--rw) / 2);
+  --rr: calc(var(--rx) + var(--rw) / 2);
+  background: #557538;
 }
-.anime-water {
-  background: linear-gradient(180deg, #8a5a8f 0%, #4a3570 30%, #1e1840 70%, #0d0b22 100%);
-}
-.anime-shimmer {
-  background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(255, 210, 170, 0.08) 7px 8px);
-  animation: anime-shimmer 6s linear infinite;
-  mask-image: linear-gradient(180deg, black, transparent);
-}
-.anime-sun-reflect {
-  background: linear-gradient(180deg, rgba(255, 210, 150, 0.75), rgba(255, 150, 120, 0.15) 70%, transparent);
-  filter: blur(6px);
-  mask-image: repeating-linear-gradient(180deg, black 0 5px, transparent 5px 9px);
-  animation: anime-reflect 3s ease-in-out infinite;
-}
-.anime-rays {
-  background: repeating-conic-gradient(from 0deg, rgba(255, 220, 170, 0.09) 0deg 4deg, transparent 4deg 14deg);
-  mask-image: radial-gradient(circle, black 5%, transparent 45%);
-  animation: anime-spin 140s linear infinite;
-}
-.anime-star { animation: anime-twinkle 3.5s ease-in-out infinite; box-shadow: 0 0 4px rgba(255, 255, 255, 0.8); }
-.anime-window { animation: anime-flicker 7s ease-in-out infinite; }
-.anime-beacon { animation: anime-twinkle 1.6s ease-in-out infinite; }
-.anime-drift-slow { animation: anime-drift 220s linear infinite; }
-.anime-drift-mid { animation: anime-drift 150s linear infinite; }
-.anime-drift-fast { animation: anime-drift 95s linear infinite; }
-.anime-bird { left: -5%; animation: anime-fly 26s linear infinite; }
-.anime-bird-slow { animation-duration: 38s; }
-.anime-wing { transform-origin: center; animation: anime-flap 0.7s ease-in-out infinite; }
-.anime-sway { animation: anime-sway 7s ease-in-out infinite; }
-.anime-sway-alt { animation-duration: 9s; animation-delay: -2s; }
-.anime-tag { animation: anime-bob 5s ease-in-out infinite; }
-.anime-cue { animation: anime-bob 2.4s ease-in-out infinite; }
-.anime-title-main {
-  background: linear-gradient(180deg, #fff 20%, #ffe2c4 60%, #ffb39a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 1px 0 #d9799a) drop-shadow(0 2px 0 #b65a86) drop-shadow(0 3px 0 #8f4479)
-    drop-shadow(0 4px 0 #6a3270) drop-shadow(0 14px 24px rgba(20, 8, 40, 0.6));
-}
-.anime-title > span:first-child { text-shadow: 0 2px 14px rgba(20, 10, 40, 0.6); }
-.anime-panel {
-  background: linear-gradient(180deg, rgba(20, 14, 44, 0.62), rgba(10, 9, 28, 0.72));
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-}
+@media (min-width: 768px) { .road-scene { --rw: 200px; --sw: 26px; --bw: 52px; } .road-bus { top: 60%; } }
+@media (min-width: 1024px) { .road-scene { --rx: 73vw; --rw: 230px; --sw: 30px; --kb: 6px; --bw: 60px; } }
 
-@keyframes anime-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes anime-spin { to { transform: rotate(360deg); } }
-@keyframes anime-twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-@keyframes anime-flicker { 0%, 100% { opacity: 1; } 48% { opacity: 0.85; } 50% { opacity: 0.3; } 52% { opacity: 0.9; } }
-@keyframes anime-shimmer { from { background-position: 0 0; } to { background-position: 0 32px; } }
-@keyframes anime-reflect { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.25); } }
-@keyframes anime-fly { 0% { transform: translate(0, 0); } 50% { transform: translate(55vw, -30px); } 100% { transform: translate(112vw, 10px); } }
-@keyframes anime-flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-0.6); } }
-@keyframes anime-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg); } }
-@keyframes anime-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.road-grass {
+  background-color: #557538;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(30, 50, 20, 0.25) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 80%, rgba(120, 150, 70, 0.25) 0 2px, transparent 3px);
+  background-size: 40px 40px, 64px 64px;
+}
+.road-asphalt {
+  left: var(--rl); width: var(--rw); top: 0; bottom: 0; position: absolute;
+  background-color: #3b3d41;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+.road-walk { width: var(--sw); background-color: #b8b2a6;
+  background-image: linear-gradient(rgba(0,0,0,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.12) 1px, transparent 1px);
+  background-size: 20px 20px; }
+.road-walk-l { left: calc(var(--rl) - var(--kb) - var(--sw)); }
+.road-walk-r { left: calc(var(--rr) + var(--kb)); }
+.road-kerb { width: var(--kb); background: repeating-linear-gradient(180deg, #1c1c1c 0 20px, #ececec 20px 40px); }
+.road-kerb-l { left: calc(var(--rl) - var(--kb)); }
+.road-kerb-r { left: var(--rr); }
+.road-edge { width: 3px; background: rgba(255, 255, 255, 0.8); }
+.road-edge-l { left: calc(var(--rl) + 6px); }
+.road-edge-r { left: calc(var(--rr) - 9px); }
+.road-dash { left: calc(var(--rx) - 2px); width: 4px; background: repeating-linear-gradient(180deg, #f2c230 0 40px, transparent 40px 80px); }
+.road-zebra { left: var(--rl); width: var(--rw); height: 56px; background: repeating-linear-gradient(90deg, rgba(245,245,245,0.9) 0 14px, transparent 14px 28px); }
+.road-bump { left: var(--rl); width: var(--rw); height: 14px; background: repeating-linear-gradient(90deg, #f2c230 0 16px, #161616 16px 32px); box-shadow: 0 3px 0 rgba(0,0,0,0.35); }
+.road-text { left: calc(var(--rx) + var(--rw) / 4); translate: -50% 0; color: rgba(255,255,255,0.75); font: 800 20px/1 system-ui, sans-serif; letter-spacing: 0.12em; }
+
+.road-side-l { left: 0; width: calc(var(--rl) - var(--kb) - var(--sw)); }
+.road-side-r { left: calc(var(--rr) + var(--kb) + var(--sw)); right: 0; }
+
+.road-bld { border-radius: 3px; box-shadow: inset 0 0 0 4px rgba(255,255,255,0.14), inset 0 0 0 5px rgba(0,0,0,0.18), 10px 12px 0 rgba(0,0,0,0.28); }
+.road-bld-tower { box-shadow: inset 0 0 0 4px rgba(255,255,255,0.14), inset 0 0 0 5px rgba(0,0,0,0.18), 22px 26px 0 rgba(0,0,0,0.3); }
+.road-side-l .road-bld, .road-side-l .road-field { right: 22px; }
+.road-side-r .road-bld, .road-side-r .road-field { left: 22px; }
+.road-ac { position: absolute; width: 16px; height: 12px; background: #d6d8db; border: 1px solid rgba(0,0,0,0.25); }
+.road-tank { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #1d1f22; box-shadow: 2px 3px 0 rgba(0,0,0,0.3); }
+.road-cross { position: absolute; left: 50%; top: 40%; width: 34px; height: 34px; translate: -50% -50%;
+  background: linear-gradient(#dc2626, #dc2626) center / 34px 10px no-repeat, linear-gradient(#dc2626, #dc2626) center / 10px 34px no-repeat; }
+.road-sign { position: absolute; bottom: 8px; max-width: calc(100% - 12px); padding: 3px 6px; border-radius: 3px; background: #14532d; border: 1px solid #e5e7eb;
+  color: #fff; font: 700 10px/1.1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.road-side-l .road-sign { right: 6px; }
+.road-side-r .road-sign { left: 6px; }
+
+.road-field { width: min(260px, 86%); border-radius: 3px; background: repeating-linear-gradient(180deg, #3f8f3d 0 40px, #378234 40px 80px); box-shadow: 8px 10px 0 rgba(0,0,0,0.22); }
+.road-field-lines { position: absolute; inset: 12px; border: 2px solid rgba(255,255,255,0.8); }
+.road-field-lines::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid rgba(255,255,255,0.8); }
+.road-field-lines::after { content: ""; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; translate: -50% -50%; border: 2px solid rgba(255,255,255,0.8); border-radius: 50%; }
+.road-fighters { left: 6%; width: 88%; top: 16%; }
+
+.road-tree { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #4d8a36, #2c5a20 72%); box-shadow: 6px 8px 0 rgba(0,0,0,0.25); }
+.road-side-l .road-tree { right: 2px; }
+.road-side-r .road-tree { left: 2px; }
+.road-car { width: 22px; height: 44px; border-radius: 6px; box-shadow: 3px 4px 0 rgba(0,0,0,0.3); }
+.road-car i { position: absolute; left: 3px; right: 3px; top: 9px; height: 22px; border-radius: 3px; background: rgba(15, 23, 42, 0.8); }
+.road-side-l .road-car { right: calc(-1 * (var(--sw) + var(--kb)) - 30px); }
+.road-side-r .road-car { left: calc(-1 * (var(--sw) + var(--kb)) - 30px); }
+.road-lamp { width: 9px; height: 9px; border-radius: 50%; background: #e5e7eb; border: 2px solid #374151; }
+.road-side-l .road-lamp { right: calc(-1 * var(--sw) / 2 - 5px); }
+.road-side-r .road-lamp { left: calc(-1 * var(--sw) / 2 - 5px); }
+
+.road-bus { left: calc(var(--rx) + var(--rw) / 4); top: calc(100% - 150px); width: var(--bw); height: calc(var(--bw) * 170 / 64); translate: -50% -50%; }
+.road-bus[data-moving="1"] { animation: bus-rumble 0.22s linear infinite; }
+.bus-brake { fill: #7f1d1d; transition: fill 0.15s; }
+.road-bus[data-moving="0"] .bus-brake { fill: #ff3b3b; filter: drop-shadow(0 0 3px #ff3b3b); }
+.bus-reverse { fill: transparent; }
+.road-bus[data-moving="1"][data-dir="rev"] .bus-reverse { fill: #f8fafc; }
+
+.road-fighters .fa { animation: fight-a 2.4s ease-in-out infinite; }
+.road-fighters .fb { animation: fight-b 2.4s ease-in-out infinite; }
+.road-fighters .fa-arm { transform-box: view-box; transform-origin: 52px 40px; animation: punch-a 2.4s ease-in-out infinite; }
+.road-fighters .fb-arm { transform-box: view-box; transform-origin: 88px 40px; animation: punch-b 2.4s ease-in-out infinite; }
+.road-fighters .fx { transform-box: view-box; transform-origin: 71px 40px; animation: impact 2.4s ease-out infinite; }
+
+.road-panel { background: rgba(13, 15, 19, 0.9); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7); }
+
+@keyframes bus-rumble { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0.5px, -0.5px); } 75% { transform: translate(-0.5px, 0.5px); } }
+@keyframes fight-a { 0%, 30%, 60%, 100% { transform: translateX(0); } 40% { transform: translateX(7px); } 78% { transform: translateX(-5px); } }
+@keyframes fight-b { 0%, 30%, 60%, 100% { transform: translateX(0); } 42% { transform: translateX(6px) rotate(4deg); } 76% { transform: translateX(-8px); } }
+@keyframes punch-a { 0%, 30%, 52%, 100% { transform: rotate(-35deg); } 40% { transform: rotate(0deg); } }
+@keyframes punch-b { 0%, 62%, 88%, 100% { transform: rotate(30deg); } 76% { transform: rotate(0deg); } }
+@keyframes impact { 0%, 36%, 52%, 100% { opacity: 0; transform: scale(0.4); } 41% { opacity: 1; transform: scale(1.15); } 46% { opacity: 0.8; transform: scale(1); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .anime-scene *, .anime-tag, .anime-cue { animation: none !important; }
+  .road-bus, .road-fighters * { animation: none !important; }
 }
-@media (max-width: 640px) {
-  .anime-panel { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-}
+.road-hero-dash { background: repeating-linear-gradient(90deg, #f2c230 0 34px, transparent 34px 52px); }
+.road-scroll-dot { width: 6px; height: 6px; border-radius: 50%; background: #f2c230; animation: road-blink 1.6s ease-in-out infinite; }
+@keyframes road-blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
