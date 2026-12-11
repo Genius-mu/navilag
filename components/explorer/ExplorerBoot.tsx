@@ -10,7 +10,7 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 
-import { useExplorerStore, XP_PER_PLACE } from "@/lib/store/useExplorerStore";
+import { hydrateExplorer, useExplorerStore, XP_PER_PLACE } from "@/lib/store/useExplorerStore";
 import { useMapStore } from "@/lib/store/useMapStore";
 import { LOCATIONS, getLocationById } from "@/lib/data/locations";
 import { haversineDistance } from "@/lib/utils/distance";
@@ -23,9 +23,7 @@ export default function ExplorerBoot() {
   const userPosition = useMapStore((s) => s.userPosition);
 
   useEffect(() => {
-    Promise.resolve(useExplorerStore.persist.rehydrate()).then(() =>
-      useExplorerStore.getState().touchStreak(),
-    );
+    void hydrateExplorer();
   }, []);
 
   // Walking past a place counts — no tap needed.

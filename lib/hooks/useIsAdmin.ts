@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase/lazy";
 import { useUser } from "@/lib/store/useAuthStore";
 
 export function useIsAdmin() {
@@ -26,10 +26,10 @@ export function useIsAdmin() {
       return;
     }
 
-    const supabase = createClient();
     let cancelled = false;
 
     (async () => {
+      const supabase = await getSupabase();
       const { data, error } = await supabase
         .from("admins")
         .select("user_id")

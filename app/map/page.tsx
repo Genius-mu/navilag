@@ -108,7 +108,8 @@ export default function MapPage() {
 
   const { fetchRoute, isLoading: isRouteLoading } = useRoute();
 
-  // Deep-link: ?id=<slug> selects a location, ?category=<id> filters.
+  // Deep-link: ?id=<slug> selects a location, ?category=<id> filters,
+  // ?q=<text> pre-fills the search (from the home page search box).
   // Also hydrates recentlyViewed from localStorage now that we're on
   // the client (delayed to avoid SSR hydration mismatch).
   useEffect(() => {
@@ -126,6 +127,10 @@ export default function MapPage() {
     }
     if (categoryParam && CATEGORY_LIST.some((c) => c.id === categoryParam)) {
       setActiveCategory(categoryParam);
+    }
+    const q = params.get("q");
+    if (q && !idParam) {
+      useMapStore.getState().setSearchQuery(q.slice(0, 80));
     }
     if (params.get("filter") === "favorites") {
       useMapStore.getState().setFavoritesOnly(true);

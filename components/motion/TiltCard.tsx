@@ -13,7 +13,6 @@
  */
 
 import { useRef, useState, type ReactNode } from "react";
-import { useReducedMotion } from "framer-motion";
 
 export default function TiltCard({
   children,
@@ -25,13 +24,11 @@ export default function TiltCard({
   /** Max tilt in degrees. Keep it small. */
   max?: number;
 }) {
-  const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [t, setT] = useState({ x: 0, y: 0 });
 
   const onMove = (e: React.PointerEvent) => {
-    if (reduce) return;
-    if (!window.matchMedia("(hover: hover)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
