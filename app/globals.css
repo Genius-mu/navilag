@@ -1038,3 +1038,46 @@ input:-webkit-autofill:active {
 }
 @keyframes nv-hero-in { from { opacity: 0.001; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes mini-draw { to { stroke-dashoffset: 0; } }
+
+/* ===================================================================
+   Site header — hanging glass bar
+   =================================================================== */
+.nv-header {
+  background: rgba(16, 17, 21, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 0;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 10px 30px -18px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+}
+/* thin accent glow along the bottom edge */
+.nv-header::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(59, 158, 255, 0.7), transparent);
+  pointer-events: none;
+}
+.nv-header[data-scrolled="1"] {
+  background: rgba(13, 14, 18, 0.96);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 18px 40px -16px rgba(0, 0, 0, 0.75);
+}
+.nv-logo {
+  background: linear-gradient(145deg, #5cb0ff, #2563c4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px -4px rgba(59, 158, 255, 0.7);
+}
+.nv-cta {
+  background: linear-gradient(180deg, #4aa6ff, #2f86e6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px -8px rgba(59, 158, 255, 0.9);
+}
+@media (max-width: 767px) {
+  .nv-header { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+}

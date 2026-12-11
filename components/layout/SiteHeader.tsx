@@ -3,20 +3,29 @@
 /**
  * NaviLag — Site Header
  *
- * Auth-aware navigation that appears at the top of public pages.
- * Desktop shows Past papers / Freshers / Map. Mobile hides secondary links.
+ * A premium "hanging" bar: centred (not full width), flush with the top
+ * edge of the screen with rounded bottom corners, dark glass with a thin
+ * accent glow along its lower edge. It stays fixed while you scroll and
+ * gains a soft shadow once the page moves underneath it.
  *
- * The user dropdown shows an "Admin · Past papers" link at the top for
- * admin users only — determined client-side via useIsAdmin(). Non-admins
- * never see it. Route access is still gated server-side by app/admin/layout.
+ * Fixed (not sticky) because several pages clip overflow on <main>,
+ * which breaks sticky positioning; a spacer keeps the layout height.
+ *
+ * Desktop shows Past papers / Timetable / Freshers / Map with an active
+ * pill for the current page. Mobile keeps logo + feedback + account
+ * (the bottom nav carries the page links there).
+ *
+ * The user dropdown shows admin links for admin users only, determined
+ * client-side via useIsAdmin(). Route access is still gated server-side
+ * by app/admin/layout.
  */
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   MapPin,
   LogIn,
-  UserPlus,
   Map as MapIcon,
   LogOut,
   Star,
@@ -30,59 +39,91 @@ import { useAuthStatus, useUser } from "@/lib/store/useAuthStore";
 import { useIsAdmin } from "@/lib/hooks/useIsAdmin";
 import FeedbackButton from "@/components/feedback/FeedbackButton";
 
+const LINKS = [
+  { href: "/pyq", label: "Past papers" },
+  { href: "/timetable", label: "Timetable" },
+  { href: "/freshers", label: "Freshers" },
+  { href: "/map", label: "Map" },
+];
+
 export default function SiteHeader() {
   const status = useAuthStatus();
   const user = useUser();
+  const pathname = usePathname() ?? "/";
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Toggle the "scrolled" look without re-rendering React on every scroll.
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    let on = false;
+    const onScroll = () => {
+      const next = window.scrollY > 8;
+      if (next !== on) {
+        on = next;
+        el.dataset.scrolled = next ? "1" : "0";
+      }
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="relative z-30 flex items-center justify-between gap-3 px-5 py-4 md:px-10 md:py-5">
-      <Link
-        href="/"
-        className="flex items-center gap-2 transition-opacity hover:opacity-80"
-      >
-        <div className="relative grid h-7 w-7 place-items-center rounded-md bg-accent">
-          <MapPin className="h-4 w-4 text-accent-fg" strokeWidth={2.5} />
+    <>
+      {/* keeps page content below the fixed bar */}
+      <div aria-hidden className="h-[64px] md:h-[72px]" />
+
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-2 md:px-6">
+        <div
+          ref={barRef}
+          data-scrolled="0"
+          className="nv-header pointer-events-auto relative flex h-[58px] w-full max-w-5xl items-center justify-between gap-3 rounded-b-2xl pl-3 pr-2 md:h-[62px] md:rounded-b-[22px] md:pl-4 md:pr-2.5"
+        >
+          <Link href="/" className="group flex items-center gap-2.5" aria-label="NaviLag home">
+            <span className="nv-logo relative grid h-8 w-8 place-items-center rounded-[10px]">
+              <MapPin className="h-[17px] w-[17px] text-white" strokeWidth={2.5} />
+            </span>
+            <span className="font-display text-[17px] font-semibold tracking-tight text-text-primary">
+              NaviLag
+            </span>
+          </Link>
+
+          <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
+            <ul className="flex items-center gap-0.5 rounded-full border border-white/[0.06] bg-white/[0.03] p-1">
+              {LINKS.map((l) => {
+                const active = pathname === l.href || pathname.startsWith(l.href + "/");
+                return (
+                  <li key={l.href}>
+                    <Link
+                      href={l.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`relative block rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors ${
+                        active
+                          ? "bg-white/[0.09] text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                          : "text-text-secondary hover:bg-white/[0.05] hover:text-text-primary"
+                      }`}
+                    >
+                      {l.label}
+                      {active && (
+                        <span className="absolute -bottom-[5px] left-1/2 h-[3px] w-3 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-1">
+            <FeedbackButton className="rounded-full" />
+            {status === "loading" && <AuthSkeleton />}
+            {status === "signed-out" && <SignedOutActions />}
+            {status === "signed-in" && user && <UserMenu email={user.email ?? ""} />}
+          </div>
         </div>
-        <span className="font-display text-lg font-semibold tracking-tight">
-          NaviLag
-        </span>
-      </Link>
-
-      <nav className="flex items-center gap-1 text-sm">
-        <Link
-          href="/pyq"
-          className="hidden rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary md:inline-block"
-        >
-          Past papers
-        </Link>
-        <Link
-          href="/timetable"
-          className="hidden rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary md:inline-block"
-        >
-          Timetable
-        </Link>
-        <Link
-          href="/freshers"
-          className="hidden rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary md:inline-block"
-        >
-          Freshers
-        </Link>
-        <Link
-          href="/map"
-          className="hidden rounded-md px-3 py-1.5 text-text-secondary transition-colors hover:bg-bg-elevated hover:text-text-primary md:inline-block"
-        >
-          Map
-        </Link>
-
-        <FeedbackButton />
-
-        {status === "loading" && <AuthSkeleton />}
-        {status === "signed-out" && <SignedOutActions />}
-        {status === "signed-in" && user && (
-          <UserMenu email={user.email ?? ""} />
-        )}
-      </nav>
-    </header>
+      </header>
+    </>
   );
 }
 
@@ -91,7 +132,7 @@ function SignedOutActions() {
     <div className="flex items-center gap-1.5">
       <Link
         href="/sign-in"
-        className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border-default bg-bg-elevated/50 backdrop-blur-sm text-text-primary transition-colors hover:bg-bg-elevated h-9 w-9 sm:h-auto sm:w-auto sm:px-3 sm:py-1.5"
+        className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full text-sm font-medium text-text-secondary transition-colors hover:bg-white/[0.06] hover:text-text-primary sm:w-auto sm:px-3.5"
         aria-label="Sign in"
       >
         <LogIn className="h-4 w-4 sm:hidden" />
@@ -100,11 +141,9 @@ function SignedOutActions() {
 
       <Link
         href="/sign-up"
-        className="inline-flex items-center justify-center gap-1.5 rounded-md bg-accent font-medium text-accent-fg transition-colors hover:bg-accent-hover h-9 w-9 sm:h-auto sm:w-auto sm:px-4 sm:py-1.5"
-        aria-label="Sign up"
+        className="nv-cta inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold text-white transition-transform hover:-translate-y-px"
       >
-        <UserPlus className="h-4 w-4 sm:hidden" />
-        <span className="hidden sm:inline">Sign up</span>
+        Sign up
       </Link>
     </div>
   );
@@ -150,12 +189,12 @@ function UserMenu({ email }: { email: string }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/60 backdrop-blur-sm transition-colors hover:bg-bg-elevated h-9 pl-1 pr-1 sm:pr-2.5"
+        className="inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] pl-1 pr-1 transition-colors hover:bg-white/[0.08] sm:pr-2.5"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Account menu"
       >
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-accent font-display text-xs font-semibold text-accent-fg">
+        <span className="nv-logo grid h-7 w-7 place-items-center rounded-full font-display text-xs font-semibold text-white">
           {initial}
         </span>
         <ChevronDown
@@ -166,7 +205,7 @@ function UserMenu({ email }: { email: string }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-lg border border-border-default bg-bg-overlay/95 shadow-lg backdrop-blur-xl"
+          className="absolute right-0 top-full mt-3 w-64 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121317] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)]"
         >
           <div className="border-b border-border-subtle px-3 py-2.5">
             <div className="font-display text-[10px] font-medium uppercase tracking-[0.16em] text-text-muted">
@@ -258,6 +297,6 @@ function MenuItem({
 
 function AuthSkeleton() {
   return (
-    <div className="h-9 w-20 animate-pulse rounded-md border border-border-subtle bg-bg-elevated/40" />
+    <div className="h-9 w-24 animate-pulse rounded-full bg-white/[0.05]" />
   );
 }
