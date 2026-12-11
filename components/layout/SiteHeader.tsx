@@ -25,7 +25,7 @@ import {
   Shield,
   CalendarDays,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase/lazy";
 import { useAuthStatus, useUser } from "@/lib/store/useAuthStore";
 import { useIsAdmin } from "@/lib/hooks/useIsAdmin";
 import FeedbackButton from "@/components/feedback/FeedbackButton";
@@ -138,7 +138,7 @@ function UserMenu({ email }: { email: string }) {
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
-    const supabase = createClient();
+    const supabase = await getSupabase();
     await supabase.auth.signOut();
     window.location.href = "/";
   };

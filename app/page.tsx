@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Compass,
+  CheckCircle2,
   Building2,
   BedDouble,
   BookOpen,
@@ -18,35 +19,28 @@ import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import TiltCard from "@/components/motion/TiltCard";
 import Hero3D from "@/components/home/Hero3D";
-import ScrollStack from "@/components/home/ScrollStack";
+import HeroSearch, { type SearchPlace } from "@/components/home/HeroSearch";
+import WhatYouGet from "@/components/home/WhatYouGet";
 import CampusGallery from "@/components/home/CampusGallery";
 import CampusDistanceCalculator from "@/components/home/CampusDistanceCalculator";
 import ExplorerCard from "@/components/explorer/ExplorerCard";
-import { CATEGORY_LIST } from "@/lib/data/categories";
+import { CATEGORIES, CATEGORY_LIST } from "@/lib/data/categories";
 import { LOCATIONS } from "@/lib/data/locations";
+import { getPaperStats } from "@/lib/data/paperStats";
 
 const ICONS = { Building2, BedDouble, BookOpen, Coffee, Landmark, Dumbbell, Stethoscope, MapPin } as const;
 
-const QUICK = [
-  { id: "senate-building", label: "Senate" },
-  { id: "main-library", label: "Library" },
-  { id: "jaja-hall", label: "Jaja" },
-  { id: "faculty-of-science", label: "Fac. Sci" },
-  { id: "main-cafeteria", label: "Caf" },
-];
+// Slim list for the hero search box (keeps the full dataset off the client).
+const SEARCH_PLACES: SearchPlace[] = LOCATIONS.map((l) => ({
+  id: l.id,
+  name: l.name,
+  aliases: (l.aliases ?? []).map((a) => a.toLowerCase()),
+  kind: CATEGORIES[l.category]?.singular ?? "Place",
+  colorVar: CATEGORIES[l.category]?.colorVar ?? "--accent",
+}));
 
-const MARQUEE = [
-  `${LOCATIONS.length}+ places`,
-  "3D tilt map",
-  "Walking routes",
-  "Off-campus? Starts at Main Gate",
-  "Past questions",
-  "Timetable",
-  "Check-ins & badges",
-  "Free · No ads",
-];
-
-export default function HomePage() {
+export default async function HomePage() {
+  const stats = await getPaperStats();
   const counts = LOCATIONS.reduce<Record<string, number>>((acc, l) => {
     acc[l.category] = (acc[l.category] ?? 0) + 1;
     return acc;
@@ -58,101 +52,60 @@ export default function HomePage() {
       <SiteHeader />
 
       {/* ============ HERO ============ */}
-      <section className="relative z-10 px-5 pt-6 md:px-10 md:pt-12">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-2 lg:grid-cols-12">
-          <div className="flex flex-col items-start gap-6 lg:col-span-5">
-            <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs font-medium text-text-secondary backdrop-blur-sm">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-70" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
-                </span>
-                Freshers resuming — you&apos;re covered
+      <section className="relative z-20 px-5 pt-6 md:px-10 md:pt-12">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-4 lg:grid-cols-12">
+          <div className="flex flex-col items-start gap-5 lg:col-span-6">
+            <span className="hero-in inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs font-medium text-text-secondary">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
               </span>
-            </Reveal>
+              Free for UNILAG students
+            </span>
 
-            <Reveal delay={0.06}>
-              <h1 className="font-display text-[3.1rem] font-semibold leading-[0.95] tracking-[-0.035em] text-text-primary sm:text-7xl lg:text-[5.4rem]">
-                Find it.
-                <br />
-                <span className="bg-gradient-to-r from-accent via-[#22d3ee] to-[#a78bfa] bg-clip-text text-transparent">
-                  Walk it.
-                </span>
-              </h1>
-            </Reveal>
+            <h1 className="hero-in font-display text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.035em] text-text-primary sm:text-6xl lg:text-[4.4rem]">
+              Find any place
+              <br />
+              on <span className="text-accent">UNILAG.</span>
+            </h1>
 
-            <Reveal delay={0.12}>
-              <p className="max-w-sm text-base text-text-secondary md:text-lg">
-                UNILAG in 3D. Every hall, faculty and buka — three taps away.
-              </p>
-            </Reveal>
+            <p className="hero-in max-w-md text-base text-text-secondary md:text-lg">
+              Search a building, walk there with directions, and practise past questions before your tests.
+            </p>
 
-            <Reveal delay={0.18}>
-              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                <Link
-                  href="/map"
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 font-semibold text-accent-fg shadow-[0_10px_40px_-10px_rgba(59,158,255,0.7)] transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
-                >
-                  Open the map
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-                <Link
-                  href="/freshers"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-border-default bg-bg-elevated/60 px-6 py-3.5 font-semibold text-text-primary backdrop-blur-sm transition-colors hover:bg-bg-elevated"
-                >
-                  <Compass className="h-4 w-4" />
-                  I&apos;m a fresher
-                </Link>
-              </div>
-            </Reveal>
+            <div className="hero-in relative z-30 w-full">
+              <HeroSearch places={SEARCH_PLACES} />
+            </div>
 
-            <Reveal delay={0.24}>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-text-muted">Where to?</span>
-                {QUICK.map((q) => (
-                  <Link
-                    key={q.id}
-                    href={`/map?id=${q.id}`}
-                    className="rounded-full border border-border-subtle bg-bg-elevated/50 px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-accent/60 hover:text-text-primary"
-                  >
-                    {q.label}
-                  </Link>
-                ))}
-              </div>
-            </Reveal>
+            <ul className="hero-in flex flex-wrap gap-x-5 gap-y-2 text-sm text-text-secondary">
+              <li className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-success" /> {LOCATIONS.length}+ places
+              </li>
+              <li className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-success" /> {stats ? stats.papers : "60+"} past papers
+              </li>
+              <li className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-success" /> Works on any phone
+              </li>
+            </ul>
+
+            <Link
+              href="/freshers"
+              className="hero-in inline-flex items-center gap-2 text-sm font-semibold text-text-primary underline-offset-4 hover:underline"
+            >
+              <Compass className="h-4 w-4 text-accent" />
+              New here? Read the freshers guide
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <Hero3D />
           </div>
         </div>
       </section>
 
-      {/* ============ MARQUEE ============ */}
-      <div className="relative z-10 mt-4 overflow-hidden border-y border-border-subtle bg-bg-elevated/40 py-3 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-        <div className="navilag-marquee">
-          {[...MARQUEE, ...MARQUEE].map((m, i) => (
-            <span key={i} className="mx-6 inline-flex items-center gap-6 whitespace-nowrap font-display text-sm font-medium text-text-secondary">
-              {m}
-              <span className="h-1 w-1 rounded-full bg-accent" />
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* ============ SCROLL STACK ============ */}
-      <section className="relative z-10 pt-20 md:pt-28">
-        <div className="mx-auto max-w-5xl px-5 md:px-10">
-          <Reveal>
-            <h2 className="font-display text-4xl font-semibold tracking-tight md:text-6xl">
-              Less lost. <span className="text-text-muted">More life.</span>
-            </h2>
-          </Reveal>
-        </div>
-        <div className="mt-10">
-          <ScrollStack />
-        </div>
-      </section>
+      <WhatYouGet places={LOCATIONS.length} stats={stats} />
 
       {/* ============ EXPLORER ============ */}
       <section className="relative z-10 px-5 py-20 md:px-10 md:py-28">

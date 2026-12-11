@@ -18,7 +18,7 @@ import type {
   Location,
   Route,
 } from "@/lib/data/types";
-import { createClient } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase/lazy";
 
 // ---------------------------------------------------------------------------
 // Map UI state
@@ -271,7 +271,7 @@ export const useFavoritesStore = create<FavoritesState>()(
 
         // Try Supabase if we have a session, otherwise mirror to localStorage
         try {
-          const supabase = createClient();
+          const supabase = await getSupabase();
           const { data: sessionData } = await supabase.auth.getSession();
           const userId = sessionData.session?.user.id;
 
@@ -307,7 +307,7 @@ export const useFavoritesStore = create<FavoritesState>()(
         const previous = get().favorites;
         set({ favorites: [] });
         try {
-          const supabase = createClient();
+          const supabase = await getSupabase();
           const { data: sessionData } = await supabase.auth.getSession();
           const userId = sessionData.session?.user.id;
           if (userId) {
@@ -324,7 +324,7 @@ export const useFavoritesStore = create<FavoritesState>()(
       loadFromSupabase: async (userId) => {
         set({ isLoading: true });
         try {
-          const supabase = createClient();
+          const supabase = await getSupabase();
           const { data, error } = await supabase
             .from("favorites")
             .select("location_id, saved_at")
@@ -350,7 +350,7 @@ export const useFavoritesStore = create<FavoritesState>()(
         if (local.length === 0) return;
 
         try {
-          const supabase = createClient();
+          const supabase = await getSupabase();
           // Insert ignoring conflicts (table should have unique
           // constraint on (user_id, location_id))
           await supabase.from("favorites").upsert(

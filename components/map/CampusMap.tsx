@@ -22,7 +22,7 @@ import { AlertTriangle, RotateCcw } from "lucide-react";
 import { LOCATIONS, CAMPUS_CENTER, getLocationById } from "@/lib/data/locations";
 import { getCategoryColorRaw } from "@/lib/data/categories";
 import { useMapStore, useFavoritesStore } from "@/lib/store/useMapStore";
-import { useExplorerStore } from "@/lib/store/useExplorerStore";
+import { hydrateExplorer, useExplorerStore } from "@/lib/store/useExplorerStore";
 import type { LatLng } from "@/lib/data/types";
 import { haversineMetres } from "@/lib/utils/routeGeometry";
 
@@ -67,6 +67,9 @@ const prefersReducedMotion = () =>
 // ---------------------------------------------------------------------------
 
 export default function CampusMap() {
+  useEffect(() => {
+    void hydrateExplorer();
+  }, []);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const markersRef = useRef<Map<string, { marker: MLMarker; el: HTMLElement }>>(new Map());

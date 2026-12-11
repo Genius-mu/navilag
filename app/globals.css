@@ -20,7 +20,7 @@
   /* Text */
   --text-primary: #f4f4f5;
   --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-muted: #8b8b94; /* lifted from #71717a for WCAG AA contrast on dark surfaces */
   --text-disabled: #52525b;
 
   /* Accent — electric blue. Used for active states, routes, primary CTAs. */
@@ -991,3 +991,50 @@ input:-webkit-autofill:active {
 .road-hero-dash { background: repeating-linear-gradient(90deg, #f2c230 0 34px, transparent 34px 52px); }
 .road-scroll-dot { width: 6px; height: 6px; border-radius: 50%; background: #f2c230; animation: road-blink 1.6s ease-in-out infinite; }
 @keyframes road-blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+/* ===================================================================
+   Reveal / Stagger — CSS-only scroll reveal.
+   Visible by default; supporting browsers add a scroll-driven rise.
+   =================================================================== */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .nv-reveal {
+      animation: nv-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .nv-stagger > .nv-reveal:nth-child(4n + 2) { animation-range: entry 5% entry 50%; }
+    .nv-stagger > .nv-reveal:nth-child(4n + 3) { animation-range: entry 10% entry 55%; }
+    .nv-stagger > .nv-reveal:nth-child(4n + 4) { animation-range: entry 15% entry 60%; }
+  }
+}
+@keyframes nv-rise {
+  from { opacity: 0; transform: translateY(var(--nv-y, 16px)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Hero3D — pointer tilt + scroll sink driven by CSS variables */
+.hero3d { --px: 0; --py: 0; --sp: 0; }
+.hero3d__stage--live {
+  transform: translateY(calc(var(--sp) * 120px)) scale(calc(1 - var(--sp) * 0.14));
+}
+.hero3d__plate--live {
+  transform: rotateX(calc(55deg - var(--py) * 7deg + var(--sp) * 18deg)) rotateZ(calc(-27deg + var(--px) * 9deg));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero3d__walker { display: none; }
+}
+
+/* Home hero — CSS-only entrance (no JS needed to show content) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in { animation: nv-hero-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .hero-in:nth-child(2) { animation-delay: 0.04s; }
+  .hero-in:nth-child(3) { animation-delay: 0.08s; }
+  .hero-in:nth-child(4) { animation-delay: 0.12s; }
+  .hero-in:nth-child(5) { animation-delay: 0.16s; }
+  .hero-in:nth-child(6) { animation-delay: 0.2s; }
+  .mini-route { stroke-dasharray: 900; stroke-dashoffset: 900; animation: mini-draw 2.4s 0.3s ease-out forwards; }
+}
+@keyframes nv-hero-in { from { opacity: 0.001; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes mini-draw { to { stroke-dashoffset: 0; } }

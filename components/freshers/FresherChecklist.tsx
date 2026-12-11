@@ -148,6 +148,8 @@ export default function FresherChecklist() {
             >
               <button
                 type="button"
+                aria-label={isDone ? `Mark "${item.title}" as not done` : `Mark "${item.title}" as done`}
+                aria-pressed={isDone}
                 className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center text-accent"
               >
                 {isDone ? (

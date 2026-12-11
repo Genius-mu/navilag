@@ -1,50 +1,23 @@
-"use client";
-
 /**
  * NaviLag — Stagger + StaggerItem
  *
- * For grids and lists where children should appear in sequence rather
- * than all at once. Wrap the container in <Stagger> and each child in
- * <StaggerItem>.
- *
- * The sequence is what sells it: a 60ms gap between items is enough to
- * read as intentional cascade without making the user wait. Longer gaps
- * feel slow; simultaneous feels cheap.
+ * For grids and lists whose children should rise into view one after
+ * another. Pure CSS (see `.nv-stagger` in globals.css): items are visible
+ * from first paint; supporting browsers add a scroll-driven rise with a
+ * small per-item offset. No JavaScript needed.
  */
 
-import { motion, useReducedMotion } from "framer-motion";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export function Stagger({
   children,
   className,
-  delayChildren = 0,
 }: {
   children: ReactNode;
   className?: string;
   delayChildren?: number;
 }) {
-  const reduce = useReducedMotion();
-
-  return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : "hidden"}
-      whileInView={reduce ? undefined : "visible"}
-      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: 0.06,
-            delayChildren,
-          },
-        },
-      }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={`nv-stagger ${className ?? ""}`}>{children}</div>;
 }
 
 export function StaggerItem({
@@ -57,18 +30,8 @@ export function StaggerItem({
   y?: number;
 }) {
   return (
-    <motion.div
-      className={className}
-      variants={{
-        hidden: { opacity: 0, y },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-        },
-      }}
-    >
+    <div className={`nv-reveal ${className ?? ""}`} style={{ "--nv-y": `${y}px` } as CSSProperties}>
       {children}
-    </motion.div>
+    </div>
   );
 }

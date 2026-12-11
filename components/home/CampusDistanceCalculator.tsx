@@ -66,6 +66,7 @@ export default function CampusDistanceCalculator() {
             From (Starting point)
           </label>
           <select
+            aria-label="Starting point"
             value={originId}
             onChange={(e) => setOriginId(e.target.value)}
             className="mt-2 w-full rounded-lg border border-border-default bg-bg-surface px-3.5 py-2.5 text-sm text-text-primary focus:border-accent focus:outline-none"
@@ -84,6 +85,7 @@ export default function CampusDistanceCalculator() {
             To (Destination)
           </label>
           <select
+            aria-label="Destination"
             value={destId}
             onChange={(e) => setDestId(e.target.value)}
             className="mt-2 w-full rounded-lg border border-border-default bg-bg-surface px-3.5 py-2.5 text-sm text-text-primary focus:border-accent focus:outline-none"

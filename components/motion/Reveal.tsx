@@ -1,29 +1,24 @@
-"use client";
-
 /**
  * NaviLag — Reveal
  *
- * Fades and lifts its children into view as they scroll into the
- * viewport. The workhorse of the whole motion pass — wrap any section
- * or element in it.
+ * Lifts its children into view as they scroll into the viewport.
  *
- * Craft notes:
- *   - Movement is small (16px). Big travel reads as gimmicky; a short
- *     rise reads as "considered".
- *   - Fires once (`viewport once`), so scrolling back up doesn't
- *     re-trigger — re-animating on every pass is nauseating.
- *   - Honours prefers-reduced-motion: those users get the content
- *     instantly, no movement, no fade delay.
- *   - `delay` lets callers stagger siblings by hand when a full
- *     Stagger container is overkill.
+ * This is pure CSS (see `.nv-reveal` in globals.css): content is visible
+ * from the very first paint, even before any JavaScript runs. Browsers
+ * that support scroll-driven animations (`animation-timeline: view()`)
+ * add the gentle rise; others simply show the content. Reduced-motion
+ * users never get movement.
+ *
+ * It used to be a framer-motion component that started every section at
+ * opacity 0 until JavaScript loaded, which held the whole page back.
+ *
+ * `delay` and `y` are kept for API compatibility; `y` sets the travel.
  */
 
-import { motion, useReducedMotion } from "framer-motion";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export default function Reveal({
   children,
-  delay = 0,
   y = 16,
   className,
 }: {
@@ -33,21 +28,9 @@ export default function Reveal({
   y?: number;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
-
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-      transition={{
-        duration: 0.5,
-        delay,
-        ease: [0.22, 1, 0.36, 1], // a soft, expensive-feeling ease-out
-      }}
-    >
+    <div className={`nv-reveal ${className ?? ""}`} style={{ "--nv-y": `${y}px` } as CSSProperties}>
       {children}
-    </motion.div>
+    </div>
   );
 }

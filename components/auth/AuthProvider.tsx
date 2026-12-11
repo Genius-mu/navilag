@@ -16,8 +16,8 @@
  *   - The rest of the app just reads from useUser() / useAuthStatus()
  */
 
-import { useEffect, useRef } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useEffect } from "react";
+import { getSupabase } from "@/lib/supabase/lazy";
 import { useAuthStore } from "@/lib/store/useAuthStore";
 
 export default function AuthProvider({
@@ -28,35 +28,38 @@ export default function AuthProvider({
   const setSession = useAuthStore((s) => s.setSession);
   const setReady = useAuthStore((s) => s.setReady);
 
-  // Only create the Supabase client once per provider lifetime
-  const supabaseRef = useRef<ReturnType<typeof createClient> | null>(null);
-  if (!supabaseRef.current) supabaseRef.current = createClient();
-  const supabase = supabaseRef.current;
-
   useEffect(() => {
     let mounted = true;
+    let unsubscribe: (() => void) | undefined;
 
-    // ---- Initial session check -----------------------------------------
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    // The SDK is loaded after first paint (see lib/supabase/lazy.ts) so it
+    // never delays the page appearing.
+    getSupabase().then((supabase) => {
       if (!mounted) return;
-      setSession(session);
-      setReady();
-    });
 
-    // ---- Subscribe to auth changes -------------------------------------
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!mounted) return;
-      setSession(session);
-      setReady();
+      // ---- Initial session check ---------------------------------------
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (!mounted) return;
+        setSession(session);
+        setReady();
+      });
+
+      // ---- Subscribe to auth changes -----------------------------------
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!mounted) return;
+        setSession(session);
+        setReady();
+      });
+      unsubscribe = () => subscription.unsubscribe();
     });
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      unsubscribe?.();
     };
-  }, [supabase, setSession, setReady]);
+  }, [setSession, setReady]);
 
   return <>{children}</>;
 }

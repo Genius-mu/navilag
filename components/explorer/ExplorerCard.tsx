@@ -13,6 +13,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Flame, MapPin } from "lucide-react";
 
 import {
+  hydrateExplorer,
   useExplorerStore,
   computeBadges,
   computeXp,
@@ -23,6 +24,9 @@ import {
 import { getCategory } from "@/lib/data/categories";
 
 export default function ExplorerCard({ compact = false }: { compact?: boolean }) {
+  useEffect(() => {
+    void hydrateExplorer();
+  }, []);
   const visited = useExplorerStore((s) => s.visited);
   const streak = useExplorerStore((s) => s.streak);
   const bestStreak = useExplorerStore((s) => s.bestStreak);

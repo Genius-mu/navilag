@@ -3,8 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
 import BottomNav from "@/components/layout/BottomNav";
-import ExplorerBoot from "@/components/explorer/ExplorerBoot";
-import Walkthrough from "@/components/onboarding/Walkthrough";
+import DeferredExtras from "@/components/layout/DeferredExtras";
 import { Analytics } from "@vercel/analytics/react";
 
 // Fonts are self-hosted (app/fonts) so builds never depend on reaching
@@ -72,8 +71,7 @@ export default function RootLayout({
         <AuthProvider>
           {children}
           <BottomNav />
-          <ExplorerBoot />
-          <Walkthrough />
+          <DeferredExtras />
         </AuthProvider>
         <Analytics />
       </body>

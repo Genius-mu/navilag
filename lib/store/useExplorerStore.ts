@@ -187,3 +187,20 @@ export function spotOfTheDay(day = localDay()) {
 }
 
 export const TOTAL_PLACES = LOCATIONS.length;
+
+// ---------------------------------------------------------------------------
+// Rehydration
+// ---------------------------------------------------------------------------
+// The store uses skipHydration (server and first client render agree on
+// defaults). Pages that read it call hydrateExplorer() in an effect, so the
+// saved state (visits, streak, free routes used) loads straight away there,
+// while pages that never touch the explorer don't pay for it.
+let hydration: Promise<void> | null = null;
+export function hydrateExplorer(): Promise<void> {
+  if (!hydration) {
+    hydration = Promise.resolve(useExplorerStore.persist.rehydrate()).then(() => {
+      useExplorerStore.getState().touchStreak();
+    });
+  }
+  return hydration;
+}
