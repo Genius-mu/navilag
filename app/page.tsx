@@ -2,7 +2,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   Compass,
-  CheckCircle2,
+  FileText,
+  CalendarClock,
+  Footprints,
   Building2,
   BedDouble,
   BookOpen,
@@ -52,8 +54,8 @@ export default async function HomePage() {
       <SiteHeader />
 
       {/* ============ HERO ============ */}
-      <section className="relative z-20 px-5 pt-6 md:px-10 md:pt-12">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-4 lg:grid-cols-12">
+      <section className="relative z-20 px-5 pt-8 md:px-10 md:pt-14">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-4">
           <div className="flex flex-col items-start gap-5 lg:col-span-6">
             <span className="hero-in inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs font-medium text-text-secondary">
               <span className="relative flex h-1.5 w-1.5">
@@ -63,44 +65,60 @@ export default async function HomePage() {
               Free for UNILAG students
             </span>
 
-            <h1 className="hero-in font-display text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.035em] text-text-primary sm:text-6xl lg:text-[4.4rem]">
-              Find any place
+            <h1 className="hero-in font-display text-[2.8rem] font-semibold leading-[0.95] tracking-[-0.035em] sm:text-6xl lg:text-[4.6rem]">
+              All of UNILAG.
               <br />
-              on <span className="text-accent">UNILAG.</span>
+              <span className="text-accent">One app.</span>
             </h1>
 
             <p className="hero-in max-w-md text-base text-text-secondary md:text-lg">
-              Search a building, walk there with directions, and practise past questions before your tests.
+              Find any place, pass your tests, never miss a class.
             </p>
 
-            <div className="hero-in relative z-30 w-full">
+            <div className="hero-in relative z-30 w-full max-w-xl">
               <HeroSearch places={SEARCH_PLACES} />
             </div>
 
-            <ul className="hero-in flex flex-wrap gap-x-5 gap-y-2 text-sm text-text-secondary">
-              <li className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-success" /> {LOCATIONS.length}+ places
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-success" /> {stats ? stats.papers : "60+"} past papers
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-success" /> Works on any phone
-              </li>
+            <ul className="hero-in grid w-full max-w-xl grid-cols-2 gap-2.5">
+              {[
+                { href: "/map", icon: MapPin, title: "Campus map", sub: `${LOCATIONS.length}+ places`, color: "#b3fffc" },
+                { href: "/pyq", icon: FileText, title: "Past papers", sub: `${stats ? stats.papers : "60+"} free papers`, color: "#f2ff49" },
+                { href: "/timetable", icon: CalendarClock, title: "Timetable", sub: "Class countdown", color: "#a78bfa" },
+                { href: "/freshers", icon: Compass, title: "Freshers guide", sub: "Your first week", color: "#fbbf24" },
+              ].map((f) => (
+                <li key={f.href}>
+                  <Link
+                    href={f.href}
+                    className="btn-3d-dark group flex items-center gap-3 rounded-2xl px-3 py-2.5"
+                  >
+                    <span
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
+                      style={{ background: `${f.color}1f`, color: f.color }}
+                    >
+                      <f.icon className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-text-primary">{f.title}</span>
+                      <span className="block truncate text-xs text-text-muted">{f.sub}</span>
+                    </span>
+                    <ArrowRight className="hidden h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-text-primary sm:block" />
+                  </Link>
+                </li>
+              ))}
             </ul>
-
-            <Link
-              href="/freshers"
-              className="hero-in inline-flex items-center gap-2 text-sm font-semibold text-text-primary underline-offset-4 hover:underline"
-            >
-              <Compass className="h-4 w-4 text-accent" />
-              New here? Read the freshers guide
-              <ArrowRight className="h-4 w-4" />
-            </Link>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="relative lg:col-span-6">
             <Hero3D />
+            <span aria-hidden className="ps3d__tag hh-tag hh-tag--a">
+              <Footprints className="h-4 w-4 text-aqua" /> Senate · 6 min walk
+            </span>
+            <span aria-hidden className="ps3d__tag hh-tag hh-tag--b">
+              <FileText className="h-4 w-4 text-accent" /> CHM 102 · 2024/25
+            </span>
+            <span aria-hidden className="ps3d__tag hh-tag hh-tag--c">
+              <CalendarClock className="h-4 w-4 text-[#a78bfa]" /> Next class in 25m
+            </span>
           </div>
         </div>
       </section>

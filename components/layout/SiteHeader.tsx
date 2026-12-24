@@ -74,12 +74,14 @@ export default function SiteHeader() {
       {/* keeps page content below the fixed bar */}
       <div aria-hidden className="h-[64px] md:h-[72px]" />
 
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-2 md:px-6">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-3 md:px-8">
         <div
           ref={barRef}
           data-scrolled="0"
           className="nv-header pointer-events-auto relative flex h-[58px] w-full max-w-5xl items-center justify-between gap-3 rounded-b-2xl pl-3 pr-2 md:h-[62px] md:rounded-b-[22px] md:pl-4 md:pr-2.5"
         >
+          <span aria-hidden className="nv-fillet nv-fillet--l" />
+          <span aria-hidden className="nv-fillet nv-fillet--r" />
           <Link href="/" className="group flex items-center gap-2.5" aria-label="NaviLag home">
             <span className="nv-logo relative grid h-8 w-8 place-items-center rounded-[10px]">
               <MapPin className="h-[17px] w-[17px] text-accent-fg" strokeWidth={2.5} />

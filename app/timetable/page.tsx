@@ -16,12 +16,13 @@ import CalendarSubscribe from "@/components/timetable/CalendarSubscribe";
 import Link from "next/link";
 import {
   CalendarDays,
-  LogIn,
   Loader2,
   AlertTriangle,
   MapPin,
+  Plus,
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
+import PhoneWeek3D from "@/components/timetable/PhoneWeek3D";
 import { useAuthStatus } from "@/lib/store/useAuthStore";
 import { useTimetable } from "@/lib/hooks/useTimetable";
 import NextClassCard from "@/components/timetable/NextClassCard";
@@ -37,26 +38,56 @@ export default function TimetablePage() {
       <BackdropGrid />
       <SiteHeader />
 
-      <div className="mx-auto max-w-2xl px-6 pb-20 pt-6 md:px-10">
-        {/* Header */}
-        <div className="flex items-center gap-2">
-          <span className="h-1 w-1 rounded-full bg-accent" />
-          <span className="font-display text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
-            Timetable
-          </span>
+      {/* HERO */}
+      <section className="relative z-10 px-5 pt-6 pb-10 md:px-10 md:pt-12 md:pb-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <div className="hero-in inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs font-medium text-text-secondary">
+              <CalendarDays className="h-3 w-3 text-accent" />
+              Timetable · Free
+            </div>
+
+            <h1 className="hero-in mt-5 font-display text-[2.7rem] font-semibold leading-[0.95] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
+              Your week,
+              <br />
+              <span className="text-accent">sorted.</span>
+            </h1>
+
+            <ul className="hero-in mt-7 grid max-w-md gap-2.5 text-[15px] text-text-secondary">
+              <li className="flex items-center gap-2.5"><Tick /> Countdown to your next class</li>
+              <li className="flex items-center gap-2.5"><Tick /> Walking directions to every venue</li>
+              <li className="flex items-center gap-2.5"><Tick /> Syncs to Google or Apple Calendar</li>
+            </ul>
+
+            <div className="hero-in mt-8 flex flex-wrap items-center gap-3">
+              {authStatus === "signed-in" ? (
+                <a href="#your-week" className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-[15px]">
+                  <Plus className="h-4 w-4" />
+                  Add your classes
+                </a>
+              ) : (
+                <>
+                  <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-[15px]">
+                    Set up my timetable
+                  </Link>
+                  <Link href="/sign-in?next=/timetable" className="btn-3d-dark inline-flex items-center rounded-xl px-5 py-3.5 text-[15px] font-semibold">
+                    Sign in
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <PhoneWeek3D />
+          </div>
         </div>
+      </section>
 
-        <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-text-primary md:text-4xl">
-          Your week.
-        </h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-secondary md:text-base">
-          Add your classes once. NaviLag tells you what&apos;s next and where to
-          find it.
-        </p>
-
-        <div className="mt-10">
+      <div id="your-week" className="relative z-10 mx-auto max-w-2xl scroll-mt-20 px-6 pb-20 md:px-10">
+        <div>
           {authStatus === "loading" && <LoadingState />}
-          {authStatus === "signed-out" && <SignedOutState />}
+          {/* signed-out visitors get their call to action in the hero */}
           {authStatus === "signed-in" && (
             <>
               {isLoading ? (
@@ -106,27 +137,6 @@ function LoadingState() {
   );
 }
 
-function SignedOutState() {
-  return (
-    <div className="rounded-lg border border-border-default bg-bg-elevated/40 p-8 text-center">
-      <CalendarDays className="mx-auto h-8 w-8 text-accent" />
-      <h2 className="mt-4 font-display text-lg font-semibold tracking-tight text-text-primary">
-        Sign in to build your timetable.
-      </h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-text-secondary">
-        Your schedule syncs across devices, so it&apos;s there whether
-        you&apos;re on your phone in the hostel or a laptop in the library.
-      </p>
-      <Link
-        href="/sign-in?next=/timetable"
-        className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover"
-      >
-        <LogIn className="h-4 w-4" />
-        Sign in
-      </Link>
-    </div>
-  );
-}
 
 function EmptyState() {
   return (
@@ -164,5 +174,13 @@ function BackdropGrid() {
           "radial-gradient(ellipse 70% 35% at 50% 0%, black 30%, transparent 75%)",
       }}
     />
+  );
+}
+
+function Tick() {
+  return (
+    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-accent/15 text-accent">
+      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
+    </span>
   );
 }

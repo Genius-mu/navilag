@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
+import PaperStack3D from "@/components/pyq/PaperStack3D";
 import Reveal from "@/components/motion/Reveal";
 import { Stagger, StaggerItem } from "@/components/motion/Stagger";
 import { createClient } from "@/lib/supabase/server";
@@ -60,6 +61,7 @@ export default async function PyqLandingPage() {
     { data: recent },
     { data: faculties },
     { data: pairings },
+    { data: codeRows },
   ] = await Promise.all([
     supabase
       .from("past_questions")
@@ -78,12 +80,15 @@ export default async function PyqLandingPage() {
       .select("slug, name, long_name, sort_order")
       .order("sort_order"),
     supabase.from("course_faculties").select("faculty_slug"),
+    supabase.from("past_questions").select("course_code").eq("verified", true),
   ]);
 
+  // Most-stocked courses, for the hero's quick links.
+  const perCourse = new Map<string, number>();
+  for (const r of codeRows ?? []) perCourse.set(r.course_code, (perCourse.get(r.course_code) ?? 0) + 1);
+  const topCourses = [...perCourse.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c]) => c);
+  const courseCount = perCourse.size;
   const liveSlugs = new Set((pairings ?? []).map((p) => p.faculty_slug));
-  const liveCount = (faculties ?? []).filter((f) =>
-    liveSlugs.has(f.slug),
-  ).length;
 
   return (
     <main className="relative min-h-dvh overflow-hidden">
@@ -91,51 +96,58 @@ export default async function PyqLandingPage() {
       <SiteHeader />
 
       {/* HERO */}
-      <section className="relative z-10 px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20">
-        <div className="mx-auto max-w-3xl">
-          <Reveal>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs text-text-secondary backdrop-blur-sm">
+      <section className="relative z-10 px-5 pt-6 pb-12 md:px-10 md:pt-12 md:pb-20">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <div className="hero-in inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/70 px-3 py-1 text-xs font-medium text-text-secondary">
               <FileText className="h-3 w-3 text-accent" />
-              <span>Past papers · beta</span>
+              Past questions · Free
             </div>
-          </Reveal>
 
-          <Reveal delay={0.08}>
-            <h1 className="mt-5 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.03em] text-text-primary md:text-7xl">
-              Past papers for
+            <h1 className="hero-in mt-5 font-display text-[2.7rem] font-semibold leading-[0.95] tracking-[-0.035em] sm:text-6xl lg:text-[4.1rem]">
+              Past questions,
               <br />
-              <span className="relative inline-block">
-                <span className="relative z-10">UNILAG.</span>
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 -bottom-1 h-2 bg-accent md:-bottom-1.5 md:h-2.5"
-                />
-              </span>
+              <span className="text-accent">before your test.</span>
             </h1>
-          </Reveal>
 
-          <Reveal delay={0.16}>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
-              Past papers and lecture notes. Free, curated by students.
-            </p>
-          </Reveal>
+            <ul className="hero-in mt-7 grid max-w-md gap-2.5 text-[15px] text-text-secondary">
+              <li className="flex items-center gap-2.5"><HeroTick /> Tests, exams and test compilations</li>
+              <li className="flex items-center gap-2.5"><HeroTick /> Sorted by course and session</li>
+              <li className="flex items-center gap-2.5"><HeroTick /> Lecture notes from course reps</li>
+            </ul>
 
-          <Reveal delay={0.24}>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-text-muted">
-              <StatPill>
-                {paperCount ?? 0} paper{paperCount === 1 ? "" : "s"} live
-              </StatPill>
-              <StatPill>
-                {liveCount} facult{liveCount === 1 ? "y" : "ies"} active
-              </StatPill>
-              <StatPill>100% free · no signup to browse</StatPill>
+            <div className="hero-in mt-8 flex flex-wrap items-center gap-3">
+              <a href="#faculties" className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-[15px]">
+                Find your course
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <span className="text-xs text-text-muted">No sign-up to browse</span>
             </div>
-          </Reveal>
+
+            {topCourses.length > 0 && (
+              <div className="hero-in mt-7 flex flex-wrap items-center gap-2">
+                <span className="mr-1 text-xs text-text-muted">Popular:</span>
+                {topCourses.map((c) => (
+                  <Link
+                    key={c}
+                    href={`/pyq/course/${c.toLowerCase()}`}
+                    className="btn-3d-dark rounded-lg px-3 py-1.5 font-mono text-xs"
+                  >
+                    {c.replace(/^([A-Z]+)(\d+)$/, "$1 $2")}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-6">
+            <PaperStack3D papers={paperCount ?? 0} courses={courseCount} />
+          </div>
         </div>
       </section>
 
       {/* FACULTY GRID */}
-      <section className="relative z-10 border-t border-border-subtle px-6 py-14 md:px-10 md:py-20">
+      <section id="faculties" className="relative z-10 scroll-mt-20 border-t border-border-subtle px-6 py-14 md:px-10 md:py-20">
         <div className="mx-auto max-w-3xl">
           <Reveal>
             <SectionLabel>Pick your faculty</SectionLabel>
@@ -257,13 +269,6 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-function StatPill({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-bg-elevated/40 px-2.5 py-1">
-      {children}
-    </span>
-  );
-}
 
 function FacultyCard({
   slug,
@@ -338,4 +343,12 @@ function timeAgo(iso: string): string {
   if (h < 24) return `${h}h ago`;
   const d = Math.floor(h / 24);
   return `${d}d ago`;
+}
+
+function HeroTick() {
+  return (
+    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-accent/15 text-accent">
+      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
+    </span>
+  );
 }
