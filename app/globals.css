@@ -527,10 +527,11 @@ input:-webkit-autofill:active {
 }
 @media (max-width: 640px) {
   .hero3d {
-    height: 340px;
+    height: 300px;
+    perspective-origin: 50% 50%;
   }
   .hero3d__fit {
-    transform: scale(0.6);
+    transform: translate(-10%, -64px) scale(0.6);
   }
 }
 .hero3d__ground {
@@ -1051,8 +1052,11 @@ input:-webkit-autofill:active {
    Site header — hanging glass bar
    =================================================================== */
 .nv-header {
-  background: rgba(16, 17, 21, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  --hdr-bg: rgba(24, 24, 22, 0.86);
+  --hdr-line: rgba(255, 255, 255, 0.08);
+  --hdr-r: 12px;
+  background: var(--hdr-bg);
+  border: 1px solid var(--hdr-line);
   border-top: 0;
   box-shadow:
     inset 0 -1px 0 rgba(255, 255, 255, 0.03),
@@ -1073,11 +1077,51 @@ input:-webkit-autofill:active {
   pointer-events: none;
 }
 .nv-header[data-scrolled="1"] {
-  background: rgba(13, 14, 18, 0.96);
+  --hdr-bg: rgba(20, 20, 18, 0.97);
+  background: var(--hdr-bg);
   box-shadow:
     inset 0 -1px 0 rgba(255, 255, 255, 0.03),
     0 18px 40px -16px rgba(0, 0, 0, 0.75);
 }
+/* Inverted top corners: the bar flows out of the top edge of the screen
+   with concave curves on both sides, like a tab hanging from the ceiling. */
+.nv-fillet {
+  position: absolute; top: 0; width: var(--hdr-r); height: var(--hdr-r);
+  background: var(--hdr-bg);
+  pointer-events: none; overflow: hidden;
+  transition: background-color 0.25s ease;
+}
+.nv-fillet--l {
+  left: calc(-1 * var(--hdr-r) - 1px);
+  -webkit-mask: radial-gradient(circle at 0 100%, transparent calc(var(--hdr-r) - 1px), #000 var(--hdr-r));
+          mask: radial-gradient(circle at 0 100%, transparent calc(var(--hdr-r) - 1px), #000 var(--hdr-r));
+}
+.nv-fillet--r {
+  right: calc(-1 * var(--hdr-r) - 1px);
+  -webkit-mask: radial-gradient(circle at 100% 100%, transparent calc(var(--hdr-r) - 1px), #000 var(--hdr-r));
+          mask: radial-gradient(circle at 100% 100%, transparent calc(var(--hdr-r) - 1px), #000 var(--hdr-r));
+}
+/* hairline that follows the curve, continuing the bar's side border */
+.nv-fillet::before {
+  content: ""; position: absolute; top: 0;
+  width: calc(var(--hdr-r) * 2); height: calc(var(--hdr-r) * 2);
+  border-radius: 50%; border: 1px solid var(--hdr-line);
+}
+.nv-fillet--l::before { left: calc(-1 * var(--hdr-r)); }
+.nv-fillet--r::before { right: calc(-1 * var(--hdr-r)); }
+@media (min-width: 768px) {
+  .nv-header { --hdr-r: 20px; }
+}
+
+/* floating tags around the home hero campus */
+.hh-tag { z-index: 5; }
+.hh-tag--a { left: 0; top: 8%; }
+.hh-tag--b { right: 2%; top: 2%; animation-delay: -1.7s; }
+.hh-tag--c { right: 0; bottom: 10%; animation-delay: -3.3s; }
+@media (max-width: 1023px) {
+  .ps3d__tag.hh-tag { display: none; }
+}
+
 .nv-logo {
   background: var(--accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 0 var(--accent-deep), 0 6px 16px -6px rgba(242, 255, 73, 0.6);
