@@ -17,7 +17,7 @@ import { useExplorerStore } from "@/lib/store/useExplorerStore";
 import { SearchVisual, TiltVisual, WalkVisual, BadgeVisual } from "@/components/home/ScrollStack";
 
 const STEPS = [
-  { title: "Search anything.", line: "Halls, faculties, bukas — even nicknames.", color: "#3b9eff", Visual: SearchVisual },
+  { title: "Search anything.", line: "Halls, faculties, bukas — even nicknames.", color: "#f2ff49", Visual: SearchVisual },
   { title: "Tilt it in 3D.", line: "Two fingers on the map. Buildings rise.", color: "#a78bfa", Visual: TiltVisual },
   { title: "Walk there.", line: "Tap Directions. Follow the blue line.", color: "#22d3ee", Visual: WalkVisual },
   { title: "Collect campus.", line: "Check in at places. Earn XP and badges.", color: "#fbbf24", Visual: BadgeVisual },

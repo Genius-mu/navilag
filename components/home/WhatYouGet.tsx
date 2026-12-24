@@ -99,7 +99,7 @@ export default function WhatYouGet({ places, stats }: { places: number; stats: P
   );
 }
 
-function CardHead({ icon, label, tone = "var(--color-accent, #3b9eff)" }: { icon: React.ReactNode; label: string; tone?: string }) {
+function CardHead({ icon, label, tone = "var(--color-accent, #f2ff49)" }: { icon: React.ReactNode; label: string; tone?: string }) {
   return (
     <span
       className="inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-medium"
@@ -123,20 +123,20 @@ function CardCta({ children }: { children: React.ReactNode }) {
 /** A small top-down map with a route drawn from "You" to a destination. */
 function MiniMap() {
   return (
-    <div className="relative mt-6 aspect-[16/8] overflow-hidden rounded-2xl border border-border-subtle bg-[#0f1a14]">
+    <div className="relative mt-6 aspect-[16/8] overflow-hidden rounded-2xl border border-border-subtle bg-[#1d1d1a]">
       <svg viewBox="0 0 640 320" className="absolute inset-0 h-full w-full" aria-hidden>
-        <rect width="640" height="320" fill="#13221a" />
+        <rect width="640" height="320" fill="#22221f" />
         <path d="M0 272 Q120 258 240 268 T480 255 T640 262 V320 H0Z" fill="#12324a" />
-        <rect x="380" y="185" width="60" height="40" rx="6" fill="#1d3a24" />
-        <rect x="20" y="115" width="110" height="30" rx="6" fill="#1d3a24" />
+        <rect x="380" y="185" width="60" height="40" rx="6" fill="#26331f" />
+        <rect x="20" y="115" width="110" height="30" rx="6" fill="#26331f" />
         {/* roads */}
-        <g stroke="#2a3a33" strokeWidth="14" fill="none" strokeLinecap="round">
+        <g stroke="#2f2f2b" strokeWidth="14" fill="none" strokeLinecap="round">
           <path d="M-10 150 L650 135" />
           <path d="M170 -10 L210 330" />
           <path d="M430 -10 Q410 150 470 330" />
         </g>
         {/* buildings */}
-        <g fill="#2b3a46">
+        <g fill="#3a3a35">
           <rect x="60" y="40" width="80" height="60" rx="4" />
           <rect x="250" y="30" width="110" height="70" rx="4" />
           <rect x="250" y="160" width="70" height="40" rx="4" />
@@ -144,11 +144,11 @@ function MiniMap() {
           <rect x="70" y="170" width="70" height="40" rx="4" />
           <rect x="500" y="150" width="80" height="45" rx="4" />
         </g>
-        <rect x="480" y="40" width="100" height="70" rx="4" fill="#3b9eff" opacity="0.35" />
+        <rect x="480" y="40" width="100" height="70" rx="4" fill="#f2ff49" opacity="0.35" />
         {/* route */}
         <path
           d="M110 250 C150 240 180 200 195 160 S260 140 330 140 S420 130 440 110 S500 90 520 75"
-          stroke="#3b9eff"
+          stroke="#f2ff49"
           strokeWidth="6"
           fill="none"
           strokeLinecap="round"
@@ -156,7 +156,7 @@ function MiniMap() {
         />
         <circle cx="110" cy="250" r="9" fill="#22d3ee" stroke="#0b1210" strokeWidth="3" />
         <g transform="translate(520 75)">
-          <path d="M0 -26 C-11 -26 -16 -17 -16 -11 C-16 0 0 12 0 12 C0 12 16 0 16 -11 C16 -17 11 -26 0 -26Z" fill="#3b9eff" />
+          <path d="M0 -26 C-11 -26 -16 -17 -16 -11 C-16 0 0 12 0 12 C0 12 16 0 16 -11 C16 -17 11 -26 0 -26Z" fill="#f2ff49" />
           <circle cy="-12" r="5" fill="#fff" />
         </g>
       </svg>
@@ -174,11 +174,11 @@ function MiniMap() {
 function MiniWeek() {
   const days = ["M", "T", "W", "T", "F"];
   const blocks: [number, number, number, string][] = [
-    [0, 0, 2, "#3b9eff"],
+    [0, 0, 2, "#f2ff49"],
     [1, 1, 2, "#34d399"],
     [2, 0, 1, "#f2c230"],
     [2, 3, 2, "#a78bfa"],
-    [3, 2, 2, "#3b9eff"],
+    [3, 2, 2, "#f2ff49"],
     [4, 0, 2, "#fb7185"],
   ];
   return (

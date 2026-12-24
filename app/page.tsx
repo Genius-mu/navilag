@@ -196,7 +196,7 @@ export default async function HomePage() {
           <Reveal delay={0.1}>
             <Link
               href="/map"
-              className="group mt-10 inline-flex items-center gap-2 rounded-full bg-accent px-8 py-4 text-lg font-semibold text-accent-fg shadow-[0_14px_50px_-12px_rgba(59,158,255,0.8)] transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
+              className="group mt-10 inline-flex items-center gap-2 rounded-full bg-accent px-8 py-4 text-lg font-semibold text-accent-fg shadow-[0_14px_50px_-12px_rgba(242,255,73,0.8)] transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
             >
               Open NaviLag
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -222,7 +222,8 @@ function Backdrop() {
           maskImage: "radial-gradient(70% 60% at 60% 30%, black, transparent)",
         }}
       />
-      <div className="absolute -top-40 right-[-10%] h-[600px] w-[600px] rounded-full bg-accent/20 blur-[120px]" />
+      <div className="absolute -top-40 right-[-10%] h-[600px] w-[600px] rounded-full bg-aqua/[0.07] blur-[120px]" />
+      <div className="absolute -top-20 left-[-12%] h-[420px] w-[420px] rounded-full bg-accent/[0.05] blur-[120px]" />
       <div className="absolute top-40 left-[-15%] h-[400px] w-[400px] rounded-full bg-[#a78bfa]/10 blur-[120px]" />
     </div>
   );

@@ -28,7 +28,7 @@ const CARDS: Card[] = [
     kicker: "01 · Search",
     title: "Type “jaja”. Done.",
     line: "Nicknames, typos, course codes — it gets you.",
-    color: "#3b9eff",
+    color: "#f2ff49",
     href: "/map",
     cta: "Try it",
     visual: <SearchVisual />,
@@ -195,7 +195,7 @@ export function TiltVisual() {
       <div className="stack-tilt__plate">
         {[
           [30, 30, 50, 60, "#a78bfa"],
-          [100, 50, 40, 30, "#3b9eff"],
+          [100, 50, 40, 30, "#f2ff49"],
           [40, 110, 30, 40, "#22d3ee"],
           [110, 110, 40, 50, "#fbbf24"],
         ].map(([x, y, s, h, c], i) => (
@@ -223,7 +223,7 @@ export function WalkVisual() {
         <path d="M 20 140 C 60 140, 70 90, 120 90 S 180 40, 240 30" fill="none" stroke="#1f2a3a" strokeWidth="14" strokeLinecap="round" />
         <path d="M 20 140 C 60 140, 70 90, 120 90 S 180 40, 240 30" fill="none" stroke="#22d3ee" strokeWidth="5" strokeLinecap="round" className="stack-walk" />
         <circle cx="20" cy="140" r="8" fill="#22d3ee" />
-        <circle cx="240" cy="30" r="10" fill="#3b9eff" stroke="#0a0a0c" strokeWidth="3" />
+        <circle cx="240" cy="30" r="10" fill="#f2ff49" stroke="#161614" strokeWidth="3" />
       </svg>
       <div className="mt-2 flex items-baseline gap-3 font-display">
         <span className="text-5xl font-semibold text-text-primary tabular">7</span>

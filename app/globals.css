@@ -6,31 +6,37 @@
    --------------------------------------------------------------- */
 
 :root {
-  /* Surfaces — layered dark neutrals with a faint cool tint */
-  --bg-base: #0a0a0c;
-  --bg-elevated: #141418;
-  --bg-overlay: #1c1c22;
-  --bg-hover: #23232b;
+  /* Palette — Graphite #2D2D2A, Charcoal #4C4C47, Neon Chartreuse #F2FF49,
+     Icy Aqua #B3FFFC. Surfaces are graphite, deepened for the page base. */
+  --bg-base: #161614;
+  --bg-elevated: #20201d;
+  --bg-overlay: #2d2d2a; /* graphite */
+  --bg-hover: #36362f;
 
   /* Borders & dividers */
-  --border-subtle: #1f1f26;
-  --border-default: #2a2a33;
-  --border-strong: #3a3a45;
+  --border-subtle: #2a2a26;
+  --border-default: #3a3a35;
+  --border-strong: #4c4c47; /* charcoal */
 
-  /* Text */
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #8b8b94; /* lifted from #71717a for WCAG AA contrast on dark surfaces */
-  --text-disabled: #52525b;
+  /* Text — warm whites to match the graphite surfaces */
+  --text-primary: #f6f6ef;
+  --text-secondary: #bdbdb3;
+  --text-muted: #94948a;
+  --text-disabled: #5c5c55;
 
-  /* Accent — electric blue. Used for active states, routes, primary CTAs. */
-  --accent: #3b9eff;
-  --accent-hover: #5cb0ff;
-  --accent-dim: #2563c4;
-  --accent-fg: #0a0a0c; /* text color on accent bg */
+  /* Accent — neon chartreuse. Active states, routes, primary CTAs. */
+  --accent: #f2ff49;
+  --accent-hover: #f6ff7a;
+  --accent-dim: #b6c22a;
+  --accent-deep: #8a9418; /* the solid "side" of 3D block buttons */
+  --accent-fg: #171712; /* text color on accent bg */
+
+  /* Secondary accent — icy aqua */
+  --aqua: #b3fffc;
+  --aqua-deep: #5fb5b1;
 
   /* Category colors — for markers and chips */
-  --cat-faculty: #3b9eff; /* blue / accent */
+  --cat-faculty: #b3fffc; /* icy aqua */
   --cat-hostel: #fbbf24; /* amber */
   --cat-library: #22d3ee; /* cyan */
   --cat-cafeteria: #fb7185; /* rose */
@@ -80,6 +86,8 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-dim: var(--accent-dim);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-deep: var(--accent-deep);
+  --color-aqua: var(--aqua);
 
   --color-cat-faculty: var(--cat-faculty);
   --color-cat-hostel: var(--cat-hostel);
@@ -224,7 +232,7 @@ body {
   height: 22px;
   border-radius: 9999px;
   background: var(--pin);
-  border: 2.5px solid #0a0a0c;
+  border: 2.5px solid #161614;
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--pin) 22%, transparent),
     0 6px 14px rgba(0, 0, 0, 0.55);
@@ -234,7 +242,7 @@ body {
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background: #0a0a0c;
+  background: #161614;
 }
 .navilag-pin__stem {
   width: 2px;
@@ -321,9 +329,9 @@ body {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #5cb0ff;
+  background: #f6ff7a;
   border: 3px solid #fff;
-  box-shadow: 0 2px 10px rgba(59, 158, 255, 0.7);
+  box-shadow: 0 2px 10px rgba(242, 255, 73, 0.7);
 }
 .navilag-me__pulse {
   position: absolute;
@@ -332,7 +340,7 @@ body {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #3b9eff;
+  background: #f2ff49;
   animation: navilag-pin-pulse 2.2s ease-out infinite;
 }
 .navilag-me__cone {
@@ -344,7 +352,7 @@ body {
   transform: translateX(-50%);
   border-left: 16px solid transparent;
   border-right: 16px solid transparent;
-  border-bottom: 32px solid rgba(59, 158, 255, 0.35);
+  border-bottom: 32px solid rgba(242, 255, 73, 0.35);
   opacity: 0;
   transition: opacity 300ms;
 }
@@ -365,8 +373,8 @@ body {
   border-radius: 14px;
   border: 1px solid var(--border-strong);
   background:
-    linear-gradient(to right, rgba(59, 158, 255, 0.15) 1px, transparent 1px) 0 0 / 14px 14px,
-    linear-gradient(to bottom, rgba(59, 158, 255, 0.15) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(to right, rgba(242, 255, 73, 0.15) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(to bottom, rgba(242, 255, 73, 0.15) 1px, transparent 1px) 0 0 / 14px 14px,
     var(--bg-elevated);
   animation: navilag-tilt 2.4s var(--ease-in-out) infinite alternate;
 }
@@ -529,13 +537,13 @@ input:-webkit-autofill:active {
   position: absolute;
   inset: 0;
   border-radius: 28px;
-  border: 1px solid #2a2f40;
+  border: 1px solid #3a3a35;
   background:
-    linear-gradient(to right, rgba(59, 158, 255, 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(to bottom, rgba(59, 158, 255, 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
-    radial-gradient(120% 90% at 30% 30%, #161b29, #0d1018);
+    linear-gradient(to right, rgba(179, 255, 252, 0.07) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(to bottom, rgba(179, 255, 252, 0.07) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(120% 90% at 30% 30%, #2d2d2a, #1a1a17);
   box-shadow:
-    0 0 0 1px rgba(59, 158, 255, 0.06),
+    0 0 0 1px rgba(242, 255, 73, 0.06),
     0 40px 80px rgba(0, 0, 0, 0.6);
 }
 .hero3d__lagoon {
@@ -546,7 +554,7 @@ input:-webkit-autofill:active {
   height: 200px;
   border-top-right-radius: 28px;
   border-bottom-left-radius: 140px 160px;
-  background: linear-gradient(200deg, rgba(34, 211, 238, 0.35), rgba(59, 158, 255, 0.08));
+  background: linear-gradient(200deg, rgba(34, 211, 238, 0.35), rgba(242, 255, 73, 0.08));
   box-shadow: inset 0 0 40px rgba(34, 211, 238, 0.25);
 }
 .hero3d__svg {
@@ -558,20 +566,20 @@ input:-webkit-autofill:active {
 }
 .hero3d__road {
   fill: none;
-  stroke: #262c3d;
+  stroke: #3d3d37;
   stroke-width: 14;
   stroke-linecap: round;
 }
 .hero3d__route-glow {
   fill: none;
-  stroke: rgba(59, 158, 255, 0.35);
+  stroke: rgba(242, 255, 73, 0.35);
   stroke-width: 14;
   stroke-linecap: round;
   filter: blur(6px);
 }
 .hero3d__route {
   fill: none;
-  stroke: #3b9eff;
+  stroke: #f2ff49;
   stroke-width: 5;
   stroke-linecap: round;
   stroke-dasharray: 700;
@@ -582,9 +590,9 @@ input:-webkit-autofill:active {
 }
 .hero3d__walker {
   fill: #fff;
-  stroke: #3b9eff;
+  stroke: #f2ff49;
   stroke-width: 3;
-  filter: drop-shadow(0 0 6px #3b9eff);
+  filter: drop-shadow(0 0 6px #f2ff49);
 }
 @keyframes hero3d-draw {
   from {
@@ -621,7 +629,7 @@ input:-webkit-autofill:active {
   height: var(--h);
   background:
     repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0 3px, transparent 3px 12px),
-    color-mix(in srgb, var(--c) 42%, #0a0a0c);
+    color-mix(in srgb, var(--c) 42%, #161614);
 }
 .hero3d__face--south {
   top: 100%;
@@ -638,7 +646,7 @@ input:-webkit-autofill:active {
   top: 0;
   width: var(--h);
   height: 100%;
-  background: color-mix(in srgb, var(--c) 28%, #0a0a0c);
+  background: color-mix(in srgb, var(--c) 28%, #161614);
 }
 .hero3d__face--east {
   left: 100%;
@@ -692,7 +700,7 @@ input:-webkit-autofill:active {
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   background: var(--c);
-  border: 3px solid #0a0a0c;
+  border: 3px solid #161614;
   box-shadow: 0 0 18px var(--c);
 }
 .hero3d__pin.is-big .hero3d__pin-head {
@@ -710,7 +718,7 @@ input:-webkit-autofill:active {
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 700;
-  color: #0a0a0c;
+  color: #161614;
   background: var(--c);
   white-space: nowrap;
 }
@@ -750,7 +758,7 @@ input:-webkit-autofill:active {
   bottom: 6%;
   height: 60px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(59, 158, 255, 0.22), transparent);
+  background: radial-gradient(closest-side, rgba(242, 255, 73, 0.14), transparent);
   filter: blur(10px);
   pointer-events: none;
 }
@@ -1061,7 +1069,7 @@ input:-webkit-autofill:active {
   right: 14%;
   bottom: -1px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(59, 158, 255, 0.7), transparent);
+  background: linear-gradient(90deg, transparent, rgba(242, 255, 73, 0.55), rgba(179, 255, 252, 0.45), transparent);
   pointer-events: none;
 }
 .nv-header[data-scrolled="1"] {
@@ -1071,13 +1079,84 @@ input:-webkit-autofill:active {
     0 18px 40px -16px rgba(0, 0, 0, 0.75);
 }
 .nv-logo {
-  background: linear-gradient(145deg, #5cb0ff, #2563c4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px -4px rgba(59, 158, 255, 0.7);
-}
-.nv-cta {
-  background: linear-gradient(180deg, #4aa6ff, #2f86e6);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px -8px rgba(59, 158, 255, 0.9);
+  background: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 0 var(--accent-deep), 0 6px 16px -6px rgba(242, 255, 73, 0.6);
 }
 @media (max-width: 767px) {
   .nv-header { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+}
+
+
+/* ===================================================================
+   3D block buttons
+   Chunky buttons with a solid "side" underneath that press down when
+   tapped. Every primary (bg-accent) link/button gets it automatically;
+   .btn-3d / .btn-3d-dark / .btn-3d-aqua can be used directly too.
+   =================================================================== */
+.btn-3d,
+a.bg-accent,
+button.bg-accent {
+  --b3d-side: var(--accent-deep);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 4px 0 var(--b3d-side),
+    0 10px 22px -8px rgba(242, 255, 73, 0.45);
+  transform: translateY(0);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, filter 0.15s ease;
+}
+.btn-3d:hover,
+a.bg-accent:hover,
+button.bg-accent:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 5px 0 var(--b3d-side),
+    0 14px 26px -8px rgba(242, 255, 73, 0.5);
+}
+.btn-3d:active,
+a.bg-accent:active,
+button.bg-accent:active {
+  transform: translateY(4px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 var(--b3d-side), 0 4px 10px -6px rgba(242, 255, 73, 0.35);
+}
+button.bg-accent:disabled { filter: saturate(0.4) brightness(0.8); transform: none; }
+.btn-3d-dark {
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 0 #10100e, 0 10px 20px -10px rgba(0, 0, 0, 0.8);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+.btn-3d-dark:hover { background: #36362f; transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 5px 0 #10100e, 0 12px 22px -10px rgba(0,0,0,0.8); }
+.btn-3d-dark:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 0 0 #10100e; }
+.btn-3d-aqua {
+  background: var(--aqua);
+  color: #0f1a1a;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 0 var(--aqua-deep), 0 10px 22px -8px rgba(179, 255, 252, 0.45);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.btn-3d-aqua:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 5px 0 var(--aqua-deep), 0 14px 26px -8px rgba(179,255,252,0.5); }
+.btn-3d-aqua:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 0 var(--aqua-deep); }
+
+/* ===================================================================
+   Headings — white at the top fading to a soft grey at the bottom.
+   Coloured words inside (e.g. <span class="text-accent">) keep their
+   own colour.
+   =================================================================== */
+h1,
+h2 {
+  background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 38%, #b3b3a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+h1 :is(.text-accent, .text-aqua, .text-success, .text-warning, .text-danger, [class*="text-[#"]),
+h2 :is(.text-accent, .text-aqua, .text-success, .text-warning, .text-danger, [class*="text-[#"]) {
+  -webkit-text-fill-color: currentColor;
 }

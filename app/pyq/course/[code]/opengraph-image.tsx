@@ -15,7 +15,7 @@ export default function Image({ params }: { params: { code: string } }) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#0a0a0c",
+        background: "#161614",
         padding: "80px",
         fontFamily: "system-ui, sans-serif",
       }}
@@ -26,11 +26,11 @@ export default function Image({ params }: { params: { code: string } }) {
             width: "56px",
             height: "56px",
             borderRadius: "12px",
-            background: "#3b9eff",
+            background: "#f2ff49",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: "#0a0a0c",
+            color: "#161614",
             fontSize: "34px",
             fontWeight: 700,
           }}
@@ -81,7 +81,7 @@ export default function Image({ params }: { params: { code: string } }) {
             width: "10px",
             height: "10px",
             borderRadius: "999px",
-            background: "#3b9eff",
+            background: "#f2ff49",
           }}
         />
         Free preview · navilag.vercel.app

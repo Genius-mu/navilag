@@ -63,7 +63,7 @@ export default function RouteDrawMap() {
         {/* The animated route */}
         <motion.path
           d="M 80 380 Q 140 320 200 280 T 320 160"
-          stroke="#3b9eff"
+          stroke="#f2ff49"
           strokeWidth="4"
           fill="none"
           strokeLinecap="round"
@@ -74,7 +74,7 @@ export default function RouteDrawMap() {
 
         {/* Origin — pulsing "you are here" */}
         <g>
-          <circle cx="80" cy="380" r="14" fill="#3b9eff" fillOpacity="0.2">
+          <circle cx="80" cy="380" r="14" fill="#f2ff49" fillOpacity="0.2">
             <animate
               attributeName="r"
               values="12;18;12"
@@ -92,24 +92,24 @@ export default function RouteDrawMap() {
             cx="80"
             cy="380"
             r="6"
-            fill="#5cb0ff"
-            stroke="#0a0a0c"
+            fill="#f6ff7a"
+            stroke="#161614"
             strokeWidth="2.5"
           />
         </g>
 
         {/* Destination */}
         <g>
-          <circle cx="320" cy="160" r="13" fill="#3b9eff" fillOpacity="0.18" />
+          <circle cx="320" cy="160" r="13" fill="#f2ff49" fillOpacity="0.18" />
           <circle
             cx="320"
             cy="160"
             r="8"
-            fill="#3b9eff"
-            stroke="#0a0a0c"
+            fill="#f2ff49"
+            stroke="#161614"
             strokeWidth="2.5"
           />
-          <circle cx="320" cy="160" r="3" fill="#0a0a0c" />
+          <circle cx="320" cy="160" r="3" fill="#161614" />
         </g>
 
         <MarkerDot cx={140} cy={120} color="#fbbf24" />
@@ -161,10 +161,10 @@ function MarkerDot({
         cy={cy}
         r="6"
         fill={color}
-        stroke="#0a0a0c"
+        stroke="#161614"
         strokeWidth="2"
       />
-      <circle cx={cx} cy={cy} r="2.5" fill="#0a0a0c" />
+      <circle cx={cx} cy={cy} r="2.5" fill="#161614" />
     </g>
   );
 }
