@@ -55,7 +55,7 @@ export default function GoogleButton({
         type="button"
         onClick={handleClick}
         disabled={disabled || isRedirecting}
-        className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-border-default bg-bg-base text-sm font-medium text-text-primary transition-colors hover:bg-bg-hover disabled:opacity-60"
+        className="btn-3d-dark inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl text-sm font-semibold disabled:opacity-60"
       >
         {isRedirecting ? (
           <Loader2 className="h-4 w-4 animate-spin" />

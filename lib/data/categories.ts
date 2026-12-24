@@ -126,7 +126,7 @@ export function getCategory(id: CategoryId): Category {
 export function getCategoryColorRaw(categoryId: CategoryId): string {
   // Maps must match the values in app/globals.css under :root
   const RAW: Record<CategoryId, string> = {
-    faculty: "#3b9eff",
+    faculty: "#f2ff49",
     hostel: "#fbbf24",
     library: "#a78bfa",
     cafeteria: "#34d399",

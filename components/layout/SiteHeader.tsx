@@ -82,7 +82,7 @@ export default function SiteHeader() {
         >
           <Link href="/" className="group flex items-center gap-2.5" aria-label="NaviLag home">
             <span className="nv-logo relative grid h-8 w-8 place-items-center rounded-[10px]">
-              <MapPin className="h-[17px] w-[17px] text-white" strokeWidth={2.5} />
+              <MapPin className="h-[17px] w-[17px] text-accent-fg" strokeWidth={2.5} />
             </span>
             <span className="font-display text-[17px] font-semibold tracking-tight text-text-primary">
               NaviLag
@@ -106,7 +106,7 @@ export default function SiteHeader() {
                     >
                       {l.label}
                       {active && (
-                        <span className="absolute -bottom-[5px] left-1/2 h-[3px] w-3 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+                        <span className="absolute -bottom-[5px] left-1/2 h-[3px] w-3 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
                       )}
                     </Link>
                   </li>
@@ -141,7 +141,7 @@ function SignedOutActions() {
 
       <Link
         href="/sign-up"
-        className="nv-cta inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold text-white transition-transform hover:-translate-y-px"
+        className="btn-3d inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold"
       >
         Sign up
       </Link>
@@ -194,7 +194,7 @@ function UserMenu({ email }: { email: string }) {
         aria-expanded={open}
         aria-label="Account menu"
       >
-        <span className="nv-logo grid h-7 w-7 place-items-center rounded-full font-display text-xs font-semibold text-white">
+        <span className="nv-logo grid h-7 w-7 place-items-center rounded-full font-display text-xs font-semibold text-accent-fg">
           {initial}
         </span>
         <ChevronDown

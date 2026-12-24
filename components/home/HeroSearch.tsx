@@ -74,7 +74,7 @@ export default function HeroSearch({ places }: { places: SearchPlace[] }) {
           e.preventDefault();
           go(results[active]);
         }}
-        className="group flex items-center gap-3 rounded-2xl border border-border-default bg-bg-elevated px-4 py-3 shadow-[0_18px_50px_-24px_rgba(59,158,255,0.55)] transition-colors focus-within:border-accent/70"
+        className="group flex items-center gap-3 rounded-2xl border border-border-default bg-bg-elevated px-4 py-3 shadow-[0_18px_50px_-24px_rgba(242,255,73,0.55)] transition-colors focus-within:border-accent/70"
       >
         <Search className="h-5 w-5 shrink-0 text-text-muted group-focus-within:text-accent" aria-hidden />
         <input

@@ -329,7 +329,7 @@ function PreviewThumbnail({
           <circle
             r="9"
             fill={`var(${colorVar})`}
-            stroke="#0a0a0c"
+            stroke="#161614"
             strokeWidth="2"
           />
         </g>

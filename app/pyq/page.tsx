@@ -108,7 +108,7 @@ export default async function PyqLandingPage() {
                 <span className="relative z-10">UNILAG.</span>
                 <span
                   aria-hidden
-                  className="absolute inset-x-0 bottom-1 h-3 bg-accent md:bottom-2 md:h-4"
+                  className="absolute inset-x-0 -bottom-1 h-2 bg-accent md:-bottom-1.5 md:h-2.5"
                 />
               </span>
             </h1>

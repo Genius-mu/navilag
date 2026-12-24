@@ -15,7 +15,7 @@ import type { MLMap, MLStyle, MapLayer } from "./maplibre";
 export type BasemapId = "dark" | "satellite";
 
 const OFM = "https://tiles.openfreemap.org";
-const ROUTE_COLOR = "#3b9eff";
+const ROUTE_COLOR = "#f2ff49";
 
 export function getStyle(id: BasemapId): string | MLStyle {
   if (id === "dark") return `${OFM}/styles/dark`;

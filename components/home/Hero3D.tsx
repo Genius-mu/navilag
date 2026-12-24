@@ -21,9 +21,9 @@ type Box = { x: number; y: number; w: number; d: number; h: number; color: strin
 const BUILDINGS: Box[] = [
   { x: 250, y: 150, w: 54, d: 44, h: 150, color: "#a78bfa", label: "Senate" },
   { x: 170, y: 210, w: 70, d: 46, h: 46, color: "#22d3ee", label: "Library" },
-  { x: 330, y: 230, w: 76, d: 40, h: 58, color: "#3b9eff" },
-  { x: 120, y: 120, w: 60, d: 50, h: 40, color: "#3b9eff" },
-  { x: 380, y: 120, w: 46, d: 70, h: 70, color: "#3b9eff", label: "Sci" },
+  { x: 330, y: 230, w: 76, d: 40, h: 58, color: "#4c4c47" },
+  { x: 120, y: 120, w: 60, d: 50, h: 40, color: "#b3fffc" },
+  { x: 380, y: 120, w: 46, d: 70, h: 70, color: "#b3fffc", label: "Sci" },
   { x: 90, y: 300, w: 80, d: 38, h: 52, color: "#fbbf24", label: "Jaja" },
   { x: 210, y: 320, w: 50, d: 50, h: 34, color: "#fb7185" },
   { x: 460, y: 320, w: 54, d: 56, h: 86, color: "#fbbf24", label: "Moremi" },
@@ -104,7 +104,7 @@ export default function Hero3D({ className = "" }: { className?: string }) {
 
             {/* Standing pins (start + destination) */}
             <Pin x={70} y={400} color="#22d3ee" label="You" />
-            <Pin x={470} y={250} color="#3b9eff" label="Lecture" big />
+            <Pin x={470} y={250} color="#f2ff49" label="Lecture" big />
           </div>
         </div>
       </div>
