@@ -221,7 +221,7 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Interactive Fresher Readiness Checklist ============ */}
-      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+      <section id="checklist" className="relative z-10 scroll-mt-20 px-4 py-8 md:px-10 md:py-12">
         <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <FresherChecklist />
@@ -230,7 +230,7 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Categorized picks ============ */}
-      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+      <section id="places" className="relative z-10 scroll-mt-20 px-4 py-8 md:px-10 md:py-12">
         <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>The full list</SectionLabel>
@@ -301,7 +301,7 @@ export default function FreshersPage() {
       </section>
 
       {/* ============ Survival tips ============ */}
-      <section className="relative z-10 px-4 py-8 md:px-10 md:py-12">
+      <section id="tips" className="relative z-10 scroll-mt-20 px-4 py-8 md:px-10 md:py-12">
         <div className="road-panel mx-auto max-w-3xl lg:ml-[5vw] lg:mr-0 lg:max-w-[min(660px,54vw)] rounded-3xl p-6 md:p-10">
           <Reveal>
             <SectionLabel>First-week tips</SectionLabel>

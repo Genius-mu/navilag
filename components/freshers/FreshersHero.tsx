@@ -7,7 +7,14 @@
  */
 
 import Link from "next/link";
-import { ArrowRight, Bus, MapPin } from "lucide-react";
+import { ArrowRight, Bus, ClipboardCheck, Lightbulb, MapPin, Map as MapIcon } from "lucide-react";
+
+const INSIDE = [
+  { href: "#start", icon: MapPin, label: "First 4 places" },
+  { href: "#checklist", icon: ClipboardCheck, label: "Screening checklist" },
+  { href: "#places", icon: MapIcon, label: "Every place you\u2019ll need" },
+  { href: "#tips", icon: Lightbulb, label: "Tips from older students" },
+];
 
 export default function FreshersHero() {
   return (
@@ -29,27 +36,30 @@ export default function FreshersHero() {
           </span>
         </h1>
 
-        <p className="hero-in mt-8 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
-          New campus. New faces. Same question everyone asks:{" "}
-          <span className="font-semibold text-[#f2c230]">&ldquo;Please, where is…?&rdquo;</span> This is your cheat
-          sheet for week one.
+        <p className="hero-in mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
+          Everything you need for week one, in one place.
         </p>
+
+        <div className="hero-in mt-6 grid grid-cols-2 gap-2.5">
+          {INSIDE.map(({ href, icon: Icon, label }) => (
+            <a key={href} href={href} className="btn-3d-dark flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-white md:text-sm">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#f2c230]/15 text-[#f2c230]">
+                <Icon className="h-4 w-4" />
+              </span>
+              {label}
+            </a>
+          ))}
+        </div>
 
         <div className="hero-in mt-8 flex flex-wrap gap-3">
           <Link
             href="/map"
-            className="group inline-flex items-center gap-2 rounded-full bg-[#f2c230] px-6 py-3 text-sm font-semibold text-[#15171b] transition-transform hover:-translate-y-0.5"
+            className="btn-3d group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm"
           >
             <MapPin className="h-4 w-4" />
             Open the map
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
-          <a
-            href="#start"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
-          >
-            Start the guide
-          </a>
         </div>
 
         <p className="hero-in mt-8 flex items-center gap-2 text-xs text-white/50">
