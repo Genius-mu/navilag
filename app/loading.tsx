@@ -1,49 +1,43 @@
 /**
- * NaviLag — Root Loading state
+ * NaviLag — Root loading state
  *
- * Server component. Shown by Next.js App Router during any route
- * transition where a server component is fetching data (e.g. faculty
- * grid loading paper counts, course page loading papers).
- *
- * Deliberately minimal — appears for < 1s in typical use. A full
- * skeleton would just flash.
+ * Server component, CSS-only animation (no JS needed to paint it).
+ * A pin hovers over a tilted campus grid while a walking route draws
+ * towards it, with a slim progress bar along the top of the screen.
+ * It fades in after a short delay so fast navigations never flash it.
  */
 
 import { MapPin } from "lucide-react";
 
 export default function Loading() {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-6">
-      <div className="flex flex-col items-center gap-4">
-        {/* NaviLag mark with pulsing accent glow */}
-        <div className="relative">
-          <div className="relative grid h-11 w-11 place-items-center rounded-md bg-accent">
-            <MapPin className="h-6 w-6 text-accent-fg" strokeWidth={2.5} />
-          </div>
-          {/* Pulsing halo */}
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 animate-ping rounded-md bg-accent opacity-40"
-            style={{ animationDuration: "1.4s" }}
-          />
-        </div>
+    <main className="nv-loader" role="status" aria-live="polite">
+      <div className="nv-loader__bar" aria-hidden />
 
-        {/* Three-dot loading indicator */}
-        <div className="flex items-center gap-1.5" aria-label="Loading">
-          <span
-            className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted"
-            style={{ animationDelay: "0ms", animationDuration: "1s" }}
-          />
-          <span
-            className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted"
-            style={{ animationDelay: "150ms", animationDuration: "1s" }}
-          />
-          <span
-            className="h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted"
-            style={{ animationDelay: "300ms", animationDuration: "1s" }}
-          />
+      <div className="nv-loader__scene" aria-hidden>
+        <div className="nv-loader__ground">
+          <svg className="nv-loader__route" viewBox="0 0 200 200">
+            <path d="M18 182 L18 128 Q18 112 34 112 L86 112 Q100 112 100 98 L100 100" />
+          </svg>
+          <span className="nv-loader__ring" />
+          <span className="nv-loader__ring nv-loader__ring--2" />
+          <span className="nv-loader__dot" />
+        </div>
+        <span className="nv-loader__shadow" />
+        <div className="nv-loader__pin">
+          <MapPin className="h-7 w-7" strokeWidth={2.5} />
         </div>
       </div>
+
+      <div className="nv-loader__text">
+        <span className="nv-loader__brand">NaviLag</span>
+        <span className="nv-loader__status">
+          <span>Finding your way</span>
+          <span>Loading campus</span>
+          <span>Almost there</span>
+        </span>
+      </div>
+      <span className="sr-only">Loading</span>
     </main>
   );
 }
