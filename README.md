@@ -159,4 +159,4 @@ Have past questions for your course, or run tutorials? Reach out and you can get
 
 Built by **Mustapha Adegbite**, Physics student at UNILAG.
 
-[Portfolio](https://mustaphadev.vercel.app) · [GitHub](https://github.com/Genius-mu)
+[Portfolio](https://mustaph.vercel.app) · [GitHub](https://github.com/Genius-mu)
